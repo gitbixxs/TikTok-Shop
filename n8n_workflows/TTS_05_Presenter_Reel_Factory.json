@@ -1,5 +1,10 @@
 {
+  "id": "U4KJpBjh3UUKyRHc",
   "name": "TTS_05_Presenter_Reel_Factory",
+  "description": "Quota-guarded presenter Reels at 08:30/14:00/20:00 Europe/Berlin. Reviewed exact-DE motifs, Florian Edge or Luisa. AI-disclosed Creator Inbox drafts only; native Shop cart and public publication remain manual.",
+  "active": true,
+  "versionId": "4fb7992b-811a-4b1a-b8af-45e5dfc82a45",
+  "activeVersionId": "4fb7992b-811a-4b1a-b8af-45e5dfc82a45",
   "nodes": [
     {
       "id": "8736c9f7-3d98-4b51-9f4c-be58358d378f",
@@ -10,9 +15,7 @@
         0,
         96
       ],
-      "parameters": {},
-      "credentials": null,
-      "onError": null
+      "parameters": {}
     },
     {
       "id": "72a2d496-c0c4-444f-a5d2-9c58f9f1a8d2",
@@ -26,10 +29,8 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Quota snapshot is fetched live by the 'Fetch ZeroGPU Quota' node.\nconst quotaRaw = $('Fetch ZeroGPU Quota').first().json || {};\nconst QUOTA = { base: Number(quotaRaw.base), current: Number(quotaRaw.current), overquotaUsed: Number(quotaRaw.overquotaUsed), resetsAt: quotaRaw.resetsAt || null, observed_at: new Date().toISOString() };\n\nconst FALLBACK = {\n  product_id: '1729964288705272356',\n  pack_quantity: '1 Packung',\n  presenter_image_url: 'https://files.catbox.moe/zaisoi.png',\n  caption_de: 'Gesichtsreinigung mit integriertem Bürstenkopf — dieses Angebot von MomoTek1 wird als Reiniger mit Kurkuma beworben. Anwendung laut Händler: anfeuchten, Schaum verteilen, gründlich abspülen. Erhältlich als 1er-, 2er- oder 3er-Pack. Details im verlinkten Shop. #gesichtsreinigung #skincarede #tiktokshopde #bizpunk72',\n  scenes: [\n    {id:'hook', kind:'presenter',\n     text:'Du suchst Gesichtsreinigung mit Bürstenkopf?',\n     prompt:'The same woman from the reference image speaks naturally to the camera in the same bright room. Preserve her identity, hairstyle, clothing and facial features. Restrained, realistic articulation with modest jaw openings and relaxed lips. Subtle head movements and natural blinking. After the spoken sentence ends, she rests with her mouth gently closed. Static camera, no cuts, no new objects.',\n     video_url:'https://ffmpeg.mafrapi.eu/temp/370f1ee234d5bb6f_hook.mp4'},\n    {id:'product', kind:'images',\n     text:'Dieses Angebot von MomoTek1 zeigt eine Reinigerflasche mit integriertem Bürstenkopf. Beworben wird sie als Gesichtsreiniger mit Kurkuma.',\n     images:['https://files.catbox.moe/dx6685.png','https://files.catbox.moe/n85f6w.png'],\n     audio_url:'https://ffmpeg.mafrapi.eu/temp/7a183618e698eec2_product.wav'},\n    {id:'usage', kind:'images',\n     text:'Die Anwendung laut Händler: Gesicht anfeuchten, Reinigungsschaum sanft verteilen und anschließend gründlich abspülen.',\n     images:['https://files.catbox.moe/kbl8cd.png','https://files.catbox.moe/n85f6w.png'],\n     audio_url:'https://ffmpeg.mafrapi.eu/temp/ec1bf96907bbe3ef_usage.wav'},\n    {id:'selection', kind:'images',\n     text:'Du kannst zwischen einer, zwei oder drei Packungen wählen. Schau vor dem Kauf auf die vollständige Inhaltsstoffliste und die genaue Variante.',\n     images:['https://files.catbox.moe/i5rmyl.png','https://files.catbox.moe/dx6685.png']},\n    {id:'cta', kind:'presenter',\n     text:'Die Produktdetails findest du im verlinkten TikTok Shop.',\n     prompt:'The same woman from the reference image speaks naturally to the camera in the same bright room. Preserve her identity, hairstyle, clothing and facial features. Restrained, realistic articulation with modest jaw openings and relaxed lips. Subtle head movements and natural blinking. After the spoken sentence ends, she rests with her mouth gently closed. Static camera, no cuts, no new objects.',\n     video_url:'https://ffmpeg.mafrapi.eu/temp/bba8679e49c60215_cta.mp4'}\n  ]\n};\n\n// Queue mode: first row in tts05_presenter_queue with status='queued' wins.\nconst rows = $('Load Queue Rows').all();\nlet spec = null;\nlet queueReelKey = '';\nfor (const it of rows) {\n  const r = it.json || {};\n  if (String(r.status || '').toLowerCase() === 'queued' && r.spec_json) {\n    try { spec = JSON.parse(String(r.spec_json)); queueReelKey = String(r.reel_key || ''); break; }\n    catch (e) { throw new Error('Queue row ' + (r.reel_key || '?') + ' has invalid spec_json: ' + e.message); }\n  }\n}\nif (!spec) spec = FALLBACK;\nspec.quota = QUOTA;\nspec.reel_id = 'presenter_reel_' + spec.product_id + '_' + $execution.id;\nspec.queue_reel_key = queueReelKey;\nreturn [{json: spec}];"
-      },
-      "credentials": null,
-      "onError": null
+        "jsCode": "// Queue-only mode: first row in tts05_presenter_queue with status='queued' wins.\n// No queue row -> return [] so scheduled runs idle instead of re-rendering a pilot spec.\nconst quotaRaw = $('Fetch ZeroGPU Quota').first().json || {};\nconst QUOTA = { base: Number(quotaRaw.base), current: Number(quotaRaw.current), overquotaUsed: Number(quotaRaw.overquotaUsed), resetsAt: quotaRaw.resetsAt || null, observed_at: new Date().toISOString() };\nconst rows = $('Load Queue Rows').all();\nlet spec = null;\nlet queueReelKey = '';\nfor (const it of rows) {\n  const r = it.json || {};\n  if (String(r.status || '').toLowerCase() === 'queued' && r.spec_json) {\n    try { spec = JSON.parse(String(r.spec_json)); queueReelKey = String(r.reel_key || ''); break; }\n    catch (e) { throw new Error('Queue row ' + (r.reel_key || '?') + ' has invalid spec_json: ' + e.message); }\n  }\n}\nif (!spec) return [];\nif (!['edge', 'chatterbox'].includes(spec.voice_engine)) throw new Error('BLOCKED_STALE_SPEC: explicit voice_engine required for ' + queueReelKey);\nif (spec.voice_engine === 'edge' && spec.edge_voice !== 'de-DE-FlorianMultilingualNeural') throw new Error('BLOCKED_VOICE: Florian Edge voice required');\nif (/0mi6t6/.test(String(spec.voice_ref_url || ''))) throw new Error('BLOCKED_VOICE: deprecated male clone reference');\nconst male = /selpz4|u15h88|sklwct|fc5919/.test(String(spec.presenter_image_url || ''));\nif (male && spec.voice_engine !== 'edge') throw new Error('BLOCKED_VOICE: male presenter cannot use Chatterbox');\nif (spec.voice_engine === 'chatterbox' && spec.voice_ref_url !== 'https://files.catbox.moe/b76w25.mp3') throw new Error('BLOCKED_VOICE: reviewed Luisa reference required');\nconst scenes = Array.isArray(spec.scenes) ? spec.scenes : [];\nif (scenes.length !== 5 || scenes[0]?.id !== 'hook' || scenes[4]?.id !== 'cta' || scenes[4]?.kind !== 'presenter') throw new Error('BLOCKED_SPEC: five scenes with presenter CTA required');\nif (scenes.some(s => s.audio_url || s.video_url)) throw new Error('BLOCKED_STALE_MEDIA: existing audio/video requires separate reviewed rerender path');\nconst imageKey = u => {\n  const m = String(u).match(/^https:\\/\\/[a-z0-9.-]+(?::443)?(\\/[^?#\\s]*)(?:\\?[^#\\s]*)?(?:#([^#\\s]*))?$/i);\n  if (!m) throw new Error('BLOCKED_IMAGES: valid reviewed HTTPS image URL required');\n  let crop = null, compose = '';\n  for (const part of String(m[2] || '').split('&')) {\n    if (!part) continue;\n    if (/^tts_crop=\\d+,\\d+,\\d+,\\d+$/.test(part)) crop = part.slice(9).split(',').map(Number);\n    else if (/^tts_compose=[a-z0-9_]+$/.test(part)) compose = part.slice(12);\n    else throw new Error('BLOCKED_IMAGES: unknown image fragment parameter');\n  }\n  if (crop && (crop.some(v => !Number.isSafeInteger(v) || v < 0 || v > 8192) || crop[2] < 128 || crop[3] < 128 || crop[0] + crop[2] > 8192 || crop[1] + crop[3] > 8192)) throw new Error('BLOCKED_IMAGES: invalid crop coordinates');\n  if (compose && compose !== 'blur916') throw new Error('BLOCKED_IMAGES: unknown compose mode');\n  if (compose && !crop) throw new Error('BLOCKED_IMAGES: compose requires a source crop');\n  return m[1].replace(/~.*$/, '') + (crop ? '#tts_crop=' + crop.join(',') : '') + (compose ? '&tts_compose=' + compose : '');\n};\nconst images = scenes.flatMap(s => s.kind === 'images' ? (s.images || []) : []);\nconst identities = new Set(images.map(imageKey));\nif (identities.size < 3 || identities.size > 5) throw new Error('BLOCKED_IMAGES: three to five distinct compatible motifs required');\nconst review = spec.product_images_review;\nif (review?.status !== 'accepted' || review.product_id !== spec.product_id || !review.reviewed_by || !review.reviewed_at || !Array.isArray(review.urls)) throw new Error('BLOCKED_ASSET_REVIEW: exact-listing product gallery needs human review');\nif (spec.gallery_policy !== 'production_3_to_5' || !['production_exact_de_listing', 'production_approved_source_crops'].includes(review.scope) || !/^\\d{10,}$/.test(String(spec.de_product_id || '')) || review.de_product_id !== spec.de_product_id || review.source_url !== 'https://shop.tiktok.com/de/pdp/' + spec.de_product_id) throw new Error('BLOCKED_ASSET_REVIEW: production review must bind exact German listing');\nconst reviewed = new Set(review.urls);\nif (reviewed.size !== review.urls.length || review.urls.length < 3 || review.urls.length > 20 || images.some(u => !reviewed.has(u))) throw new Error('BLOCKED_ASSET_REVIEW: scene motifs must come from the reviewed production gallery pool');\nfor (const url of review.urls.filter(u => String(u).includes('#tts_crop='))) {\n  const params = Object.fromEntries(String(url.split('#')[1] || '').split('&').filter(Boolean).map(part => part.split('=')));\n  const crop = (params.tts_crop || '').split(',').map(Number);\n  const asset = review.assets?.find(a => a.url === url);\n  if (!asset || asset.source_url !== url.split('#')[0] || JSON.stringify(asset.crop) !== JSON.stringify(crop) || !/^[a-f0-9]{64}$/.test(asset.source_sha256 || '') || !/^[a-f0-9]{64}$/.test(asset.pixel_sha256 || '')) throw new Error('BLOCKED_ASSET_REVIEW: crop provenance missing');\n  if ((asset.compose || '') !== (params.tts_compose || '')) throw new Error('BLOCKED_ASSET_REVIEW: compose provenance mismatch');\n}\nif (scenes[0].kind === 'presenter' && scenes[0].presenter_image_url === scenes[4].presenter_image_url) throw new Error('BLOCKED_POSE: hook and CTA must differ');\nspec.quota = QUOTA;\nspec.reel_id = 'presenter_reel_' + spec.product_id + '_' + $execution.id;\nspec.queue_reel_key = queueReelKey;\nreturn [{json: spec}];"
+      }
     },
     {
       "id": "b9fcc7d0-f623-4786-acb9-47d6b18d4ec1",
@@ -44,9 +45,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const spec = $input.first()?.json || {};\nconst q = spec.quota || {};\nconst ageMs = Date.now() - Date.parse(String(q.observed_at || ''));\nif (!Number.isFinite(ageMs) || ageMs < -300000 || ageMs > 120000) {\n  throw new Error('Quota evidence missing or stale/future-dated (ageMs=' + ageMs + ')');\n}\nconst scenes = Array.isArray(spec.scenes) ? spec.scenes : [];\nconst presenterJobs = scenes.filter(s => s && s.kind === 'presenter' && !s.video_url).length;\nconst need = Math.max(600, presenterJobs * 600);\nif (!(Number(q.current) >= need)) {\n  throw new Error('ZeroGPU quota too low for ' + presenterJobs + ' LongCat submits (need >=' + need + 's, got ' + q.current + ')');\n}\nif (Number(q.overquotaUsed) !== 0) {\n  throw new Error('Overquota already used - included-quota-only policy blocks submission');\n}\nreturn [{json: spec}];"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "3602593a-88d6-4b8e-bea1-44106caa25cd",
@@ -60,10 +59,8 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const spec = $('Build Reel Spec').first().json;\nconst OWN_TEMP = 'https://ffmpeg.mafrapi.eu/temp/';\nconst seen = new Set();\nconst items = [];\nconst add = (u) => { if (u && !u.startsWith(OWN_TEMP) && !seen.has(u)) { seen.add(u); items.push({ json: { key: u } }); } };\nfor (const s of spec.scenes) {\n  for (const u of (s.images || [])) add(u);\n  add(s.video_url);\n  add(s.audio_url);\n}\nreturn items;"
-      },
-      "credentials": null,
-      "onError": null
+        "jsCode": "const spec = $('Build Reel Spec').first().json;\nconst seen = new Set();\nreturn spec.scenes.flatMap(s => s.images || []).filter(u => !seen.has(u) && seen.add(u)).map(key => {\n  const parts = key.split('#');\n  const params = Object.fromEntries(String(parts[1] || '').split('&').filter(Boolean).map(p => p.split('=')));\n  const crop = (params.tts_crop || '0,0,8192,8192').split(',').map(Number);\n  if (crop.length !== 4 || crop.some(v => !Number.isSafeInteger(v) || v < 0 || v > 8192) || !crop[2] || !crop[3]) throw new Error('BLOCKED_IMAGES: invalid source crop');\n  const compose = params.tts_compose === 'blur916' ? 'blur916' : '';\n  if (params.tts_compose && !compose) throw new Error('BLOCKED_IMAGES: unknown compose mode');\n  const out = {json: {key, source_url: parts[0], crop, compose}};\n  if (compose) {\n    const s = Math.min(660 / crop[2], 840 / crop[3]);\n    const fw = Math.round(crop[2] * s), fh = Math.round(crop[3] * s);\n    out.json.fit_w = fw; out.json.fit_h = fh;\n    out.json.pad_x = Math.round((720 - fw) / 2); out.json.pad_y = Math.round((1280 - fh) / 2);\n  }\n  return out;\n});\n"
+      }
     },
     {
       "id": "626a188d-0154-45d5-a566-65080d7d737e",
@@ -76,7 +73,7 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "={{ $json.key }}",
+        "url": "={{ $json.source_url }}",
         "options": {
           "response": {
             "response": {
@@ -86,9 +83,7 @@
           },
           "timeout": 30000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "9ebb4ae5-a6c3-4b5e-9e26-f6ffb344a081",
@@ -116,9 +111,7 @@
         "options": {
           "timeout": 60000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "a82104af-c513-45ef-b3cc-2a29639d7015",
@@ -133,9 +126,7 @@
         "mode": "runOnceForEachItem",
         "language": "javaScript",
         "jsCode": "const key = $('Collect Image Assets').item.json.key;\nconst file_url = $('Store Asset').item.json.file_url;\nreturn { json: { key, file_url } };"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "684b5e18-d951-43ec-b15d-30ef132ecaa1",
@@ -167,8 +158,7 @@
           "timeout": 20000
         }
       },
-      "credentials": null,
-      "onError": null
+      "executeOnce": true
     },
     {
       "id": "cc23ffa8-8e0a-459f-addd-41250c2004b4",
@@ -215,8 +205,7 @@
           "timeout": 30000
         }
       },
-      "credentials": null,
-      "onError": null
+      "executeOnce": true
     },
     {
       "id": "13f28351-b018-4e06-9943-b8e781f4094d",
@@ -248,8 +237,7 @@
           "timeout": 30000
         }
       },
-      "credentials": null,
-      "onError": null
+      "executeOnce": true
     },
     {
       "id": "691db88c-12a5-4d8f-8e69-2ebb55fa6041",
@@ -264,9 +252,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const spec = $('Build Reel Spec').first().json;\nconst HF_AUTH = { Authorization: 'Bearer ' + ($env.HF_TOKEN || '') };\nconst sp = 'resembleai-chatterbox-multilingual-tts.hf.space';\nconst T = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);\n\nlet refFileObj = null;\ntry {\n  const upResp = $('Upload Luisa Ref To HF').first().json;\n  let upPath = null;\n  if (typeof upResp === 'string') {\n    upPath = upResp.trim();\n  } else {\n    const upArr = typeof upResp === 'string' ? JSON.parse(upResp) : upResp;\n    upPath = Array.isArray(upArr) ? upArr[0] : (upArr && upArr.files && upArr.files[0]);\n  }\n  if (upPath && String(upPath).startsWith('/')) {\n    refFileObj = { path: String(upPath), url: 'https://' + sp + '/gradio_api/file=' + String(upPath),\n      orig_name: 'luisa_ref.mp3', mime_type: 'audio/mpeg', size: null, is_stream: false,\n      meta: { _type: 'gradio.FileData' } };\n  }\n} catch (e) {}\n// Male specs use the own Edge-TTS endpoint (voice_engine 'edge'). Older male rows are\n// detected by their Jonas pool image or 0mi6t6 clone ref so they never hit Chatterbox.\nconst isEdge = spec.voice_engine === 'edge'\n  || /0mi6t6|selpz4|u15h88|sklwct|fc5919/.test(String(spec.voice_ref_url || '') + ' ' + String(spec.presenter_image_url || ''));\nif (!refFileObj && !isEdge) throw new Error('Luisa reference upload path missing');\n\nconst chatterboxWav = async (text) => {\n  const callResp = await T(this.helpers.httpRequest({\n    method: 'POST', url: 'https://' + sp + '/gradio_api/call/generate_tts_audio',\n    headers: { 'Content-Type': 'application/json', ...HF_AUTH },\n    body: JSON.stringify({ data: [text, 'de', refFileObj, 0.72, 0.8, 42, 0.05] }),\n    timeout: 8000 }), 15000);\n  const callObj = typeof callResp === 'string' ? JSON.parse(callResp) : callResp;\n  if (!callObj || !callObj.event_id) return null;\n  const sseText = await T(this.helpers.httpRequest({\n    method: 'GET', url: 'https://' + sp + '/gradio_api/call/generate_tts_audio/' + callObj.event_id,\n    headers: HF_AUTH, timeout: 60000 }), 90000);\n  if (!sseText) return null;\n  for (const line of String(sseText).split('\\n')) {\n    if (line.startsWith('data: ') && line.trim() !== 'data: null') {\n      const d = JSON.parse(line.slice(6));\n      if (Array.isArray(d) && d[0] && d[0].url) {\n        const wavBuf = Buffer.from(await T(this.helpers.httpRequest({\n          method: 'GET', url: d[0].url, headers: HF_AUTH, encoding: 'arraybuffer', timeout: 15000 }), 20000));\n        if (wavBuf && wavBuf.length > 44 && wavBuf.length < 2000000) return wavBuf;\n      }\n    }\n  }\n  return null;\n};\n\n// Male specs (voice_engine 'edge') use the own Edge-TTS endpoint -> real Florian voice.\nconst edgeWav = async (text) => {\n  const resp = await T(this.helpers.httpRequest({\n    method: 'POST', url: 'https://ffmpeg.mafrapi.eu/api/tts/edge',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ text: String(text), voice: spec.edge_voice || 'de-DE-FlorianMultilingualNeural' }),\n    timeout: 60000 }), 70000);\n  const obj = typeof resp === 'string' ? JSON.parse(resp) : resp;\n  if (!obj || !obj.voice_url) return null;\n  const buf = Buffer.from(await T(this.helpers.httpRequest({\n    method: 'GET', url: obj.voice_url, encoding: 'arraybuffer', timeout: 20000 }), 25000));\n  return (buf && buf.length > 1000) ? buf : null;\n};\n\nconst items = [];\nfor (const scene of spec.scenes) {\n  if (scene.video_url || scene.audio_url) {\n    items.push({ json: { scene, kind: 'ready' } });\n    continue;\n  }\n  const wav = isEdge ? await edgeWav(scene.text) : await chatterboxWav(scene.text);\n  if (!wav) throw new Error('TTS failed for scene ' + scene.id + ' - aborting, no silent audio');\n  const bin = await this.helpers.prepareBinaryData(wav, scene.id + (isEdge ? '.mp3' : '.wav'), isEdge ? 'audio/mpeg' : 'audio/wav');\n  items.push({ json: { scene, kind: scene.kind }, binary: { voice: bin } });\n}\nreturn items;"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "c08ff125-7e12-4ea0-b386-50270b7b77c2",
@@ -324,9 +310,7 @@
             }
           ]
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "b811311d-59d5-47c6-9471-f31aae2ca530",
@@ -354,9 +338,7 @@
         "options": {
           "timeout": 60000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "5b723cf0-e8ce-419b-854a-541c7ad2970e",
@@ -385,9 +367,7 @@
         "options": {
           "timeout": 90000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "43f2d16a-429a-4f13-84e3-d8a10713655d",
@@ -410,9 +390,7 @@
           },
           "timeout": 30000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "608d168c-8a57-4fb9-b556-a6edf728cf02",
@@ -427,9 +405,7 @@
         "mode": "runOnceForEachItem",
         "language": "javaScript",
         "jsCode": "const scene = $('Generate TTS Segments').item.json.scene;\nconst presenterImg = $('Fetch Scene Presenter Image').item.binary.presenter_img;\nconst voice16 = $input.item.binary.voice16;\nconst normUrl = $('Normalize Narration').item.json.file_url;\nreturn { json: { scene, narration_16k_url: normUrl },\n         binary: { voice16, image: presenterImg } };"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "e30cc2dc-b86b-4eaa-95e3-04d27c5dfaee",
@@ -471,9 +447,7 @@
         "options": {
           "timeout": 180000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "5294b3ca-97c8-4a5e-92e1-3a7de93564dc",
@@ -506,9 +480,7 @@
         "options": {
           "timeout": 60000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "0e5e6613-4f7d-41f3-8ad3-0adb743e8dcf",
@@ -539,9 +511,7 @@
             }
           }
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "7b35b807-bbce-447d-96b5-1826b0a98a79",
@@ -556,9 +526,7 @@
         "mode": "runOnceForEachItem",
         "language": "javaScript",
         "jsCode": "const scene = $('Build LongCat Payloads').item.json.scene;\nconst raw = $input.item.json;\nconst body = String((raw && raw.data) ? raw.data : (typeof raw === 'string' ? raw : ($input.item.body || '')));\nlet url = '';\nlet ev = '';\nfor (const rawLine of body.split('\\n')) {\n  const line = rawLine.trimEnd();\n  if (line.startsWith('event:')) ev = line.slice(6).trim();\n  else if (line.startsWith('data:') && ev === 'complete') {\n    const d = JSON.parse(line.slice(5).trim());\n    const v = (d[0] && (d[0].video || d[0])) || {};\n    url = v.url || ('https://bizpunk-tiktok-longcat-worker.hf.space/gradio_api/file=' + (v.path || ''));\n  } else if (line.startsWith('data:') && ev === 'error') {\n    throw new Error('LongCat provider rejected the job for scene ' + scene.id + ' - no automatic retry');\n  }\n}\nif (!url.startsWith('https://bizpunk-tiktok-longcat-worker.hf.space/gradio_api/file=/tmp/gradio/') || !url.endsWith('.mp4')) {\n  throw new Error('LongCat result missing/invalid for scene ' + scene.id + ' - do not resubmit without checking job state');\n}\nreturn { json: { scene, hf_clip_url: url } };"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "076daa81-98b2-43e7-bdf6-8c558e19564c",
@@ -590,9 +558,7 @@
           },
           "timeout": 120000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "6c5b6a26-cc76-4ce6-8b7d-b237a6c88fea",
@@ -620,9 +586,7 @@
         "options": {
           "timeout": 120000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "47df002b-1700-4198-b036-67ce4b274c76",
@@ -637,9 +601,7 @@
         "mode": "runOnceForEachItem",
         "language": "javaScript",
         "jsCode": "const scene = $('Parse LongCat Result').item.json.scene;\nconst raw = $input.item.json;\nconst catbox = typeof raw === 'string' ? raw : (raw && (raw.data || raw.result)) || '';\nreturn { json: { scene_id: scene.id, kind: 'video', video_url: $('Store Clip MP4').item.json.file_url, catbox_url: String(catbox), scene } };"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "5f0ff269-dc05-47fd-b002-5647758e25d1",
@@ -654,9 +616,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const spec = $('Build Reel Spec').first().json;\nconst imgMap = {};\ntry { for (const it of $('Attach Asset Key').all()) imgMap[it.json.key] = it.json.file_url; } catch (e) {}\nconst clips = {};\ntry { for (const it of $('Attach Clip URL').all()) clips[it.json.scene_id] = it.json.video_url; } catch (e) {}\nconst auds = {};\ntry { for (const it of $('Attach Audio URL').all()) auds[it.json.scene_id] = it.json.audio_url; } catch (e) {}\nconst staged = (u) => imgMap[u] || u;\nconst scenes = [];\nfor (const s of spec.scenes) {\n  if (s.kind === 'presenter') {\n    const v = staged(s.video_url || clips[s.id]);\n    if (!v) throw new Error('Missing presenter clip for scene ' + s.id);\n    scenes.push({ type: 'video', url: v, text: s.text, cropTo916: true });\n  } else {\n    const a = staged(s.audio_url || auds[s.id]);\n    if (!a) throw new Error('Missing narration audio for scene ' + s.id);\n    const urls = (s.images || []).map(staged);\n    scenes.push({ type: 'images', urls, audioUrl: a, text: s.text });\n  }\n}\nreturn [{ json: { scenes, reel_id: spec.reel_id, queue_reel_key: spec.queue_reel_key || '', caption_de: spec.caption_de, product_id: spec.product_id, pack_quantity: spec.pack_quantity } }];"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "47f4fff7-3c7d-4d0a-93e6-e25c51eee264",
@@ -684,9 +644,7 @@
         "options": {
           "timeout": 60000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "19136661-e6c3-4ac5-86d4-4b717710cb03",
@@ -701,9 +659,7 @@
         "mode": "runOnceForEachItem",
         "language": "javaScript",
         "jsCode": "const scene = $('Generate TTS Segments').item.json.scene;\nconst raw = $input.item.json;\nconst catbox = typeof raw === 'string' ? raw : (raw && (raw.data || raw.result)) || '';\nreturn { json: { scene_id: scene.id, kind: 'images', audio_url: $('Store Scene WAV').item.json.file_url, catbox_url: String(catbox), scene } };"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "7ddad6fb-3323-4b5b-8100-2663846cea57",
@@ -732,9 +688,7 @@
         "options": {
           "timeout": 280000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "ceb450da-c144-4820-9ce3-7e495b47037c",
@@ -757,9 +711,7 @@
           },
           "timeout": 120000
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "21ed8215-745a-4522-9c8e-1171be850d51",
@@ -780,8 +732,7 @@
           "id": "mBmoLHXu5hb3qPZv",
           "name": "Zernio account"
         }
-      },
-      "onError": null
+      }
     },
     {
       "id": "5c39101d-15ce-4e11-81d8-45b2811bac60",
@@ -796,9 +747,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const presign = $input.first()?.json || {};\nconst reel = $('Fetch Rendered Reel').first() || {};\nreturn [{ json: presign, binary: reel.binary || {} }];"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "14e59342-3cdd-440e-97da-f49f2ff35686",
@@ -815,9 +764,7 @@
         "sendBody": true,
         "contentType": "binaryData",
         "inputDataFieldName": "video"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "59fe7eed-0139-4da7-8dff-159619055a41",
@@ -832,9 +779,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const spec = $('Assemble Render Spec').first()?.json || {};\nconst presign = $('Zernio Presign Video').first()?.json || {};\nconst reelUrl = String(presign.publicUrl || presign.url || '');\nconst zernioBody = {\n  content: String(spec.caption_de || ''),\n  publishNow: true,\n  platforms: [{ platform: 'tiktok', accountId: '6a99599b77555aae01ce4ec4' }],\n  mediaItems: reelUrl ? [{ type: 'video', url: reelUrl }] : [],\n  tiktokSettings: {\n    draft: true,\n    is_ai_generated: true,\n    privacy_level: 'PUBLIC_TO_EVERYONE',\n    allow_comment: true,\n    allow_duet: true,\n    allow_stitch: true,\n    content_preview_confirmed: true,\n    express_consent_given: true\n  }\n};\nreturn [{ json: { ...spec, final_video_url: reelUrl, zernio_body: JSON.stringify(zernioBody) } }];"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "2b1eb16d-8fba-483c-94f4-c0990345e230",
@@ -868,8 +813,7 @@
           "id": "mBmoLHXu5hb3qPZv",
           "name": "Zernio account"
         }
-      },
-      "onError": null
+      }
     },
     {
       "id": "6362db67-a722-4235-8f46-f994beff4f9d",
@@ -884,9 +828,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const prev = $('Prepare Zernio Draft Payload').first()?.json || {};\nconst zResp = $input.first()?.json || {};\nconst postObj = zResp.post || zResp.data?.post || zResp.data || {};\nif (zResp.error || !postObj._id) throw new Error('Zernio draft creation failed or returned no post ID');\nconst platform = (Array.isArray(postObj.platforms) ? postObj.platforms : []).find(p => p.platform === 'tiktok' && p.status === 'published' && String(p.platformPostId || '').startsWith('v_inbox_url') && p.platformSpecificData?.isDraft === true && p.platformSpecificData?.tiktokSettings?.draft === true && p.platformSpecificData?.tiktokSettings?.is_ai_generated === true);\nif (!platform) throw new Error('Zernio response does not confirm an AI-disclosed TikTok Creator Inbox draft');\nreturn [{ json: { ...prev, zernio_post_id: String(postObj._id), publish_status: 'draft_in_inbox' } }];"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "fd0df11a-d799-435f-9058-af7b5de14378",
@@ -901,9 +843,7 @@
         "mode": "runOnceForAllItems",
         "language": "javaScript",
         "jsCode": "const ups = $('Upload To LongCat').all();\nconst mias = $('Attach Scene And Mia').all();\nconst items = [];\nfor (let i = 0; i < mias.length; i++) {\n  const img = ups[i * 2].json;\n  const wav = ups[i * 2 + 1].json;\n  const scene = mias[i].json.scene;\n  const body = JSON.stringify({ data: [\n    { path: img, meta: { _type: 'gradio.FileData' } },\n    { path: wav, meta: { _type: 'gradio.FileData' } },\n    scene.prompt, '480p', 72, 'Clean speech (fast)', 'Exact 8-step'\n  ]});\n  items.push({ json: { scene, submit_body: body } });\n}\nreturn items;"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "05daea8c-034b-4649-bf30-ae84054668c9",
@@ -918,18 +858,19 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "={{ 'Presenter-Reel Draft in der TikTok Creator Inbox\\nReel: ' + $json.reel_id + '\\nProdukt: ' + $json.product_id + ' (1 Packung)\\nZernio-Post: ' + $json.zernio_post_id + '\\nVideo: ' + $json.final_video_url + '\\n\\nBitte Draft prüfen, Warenkorb mit Produkt ' + $json.product_id + ' anhängen und manuell veröffentlichen.' }}",
+        "text": "={{ ('Presenter-Reel Draft in der TikTok Creator Inbox\\nReel: ' + $('Validate Draft Receipt').first().json.queue_reel_key + '\\nProdukt: ' + $('Validate Draft Receipt').first().json.product_id + '\\nDE-Listing: ' + ($('Build Reel Spec').first().json.de_product_id || 'siehe freigegebenes Angebot') + '\\nVariante: ' + $('Validate Draft Receipt').first().json.pack_quantity + '\\nZernio-Post: ' + $('Validate Draft Receipt').first().json.zernio_post_id + '\\nVideo: ' + $('Validate Draft Receipt').first().json.final_video_url + '\\n\\nBitte Stimme, Bildwechsel, Presenter und Text prüfen. Passende Shop-Variante und Lieferumfang kontrollieren, Warenkorb manuell anhängen und erst nach eigener Freigabe veröffentlichen.').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
+      "webhookId": "77f22ba9-edd4-4ef3-929f-17012f070a2a",
       "credentials": {
         "telegramApi": {
           "id": "tYWDsHPvzMA9ATGu",
           "name": "Telegram account"
         }
-      },
-      "onError": null
+      }
     },
     {
       "id": "9ba665c6-92a7-46e3-b7b8-8f8a2ecb6321",
@@ -961,7 +902,6 @@
         "sendBody": true,
         "url": "https://catbox.moe/user/api.php"
       },
-      "credentials": null,
       "onError": "continueRegularOutput"
     },
     {
@@ -994,7 +934,6 @@
         "sendBody": true,
         "url": "https://catbox.moe/user/api.php"
       },
-      "credentials": null,
       "onError": "continueRegularOutput"
     },
     {
@@ -1015,9 +954,7 @@
         "operation": "get",
         "resource": "row",
         "returnAll": true
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "b183f45e-070e-4979-8aa1-30e826a8e2f9",
@@ -1053,9 +990,7 @@
         },
         "operation": "update",
         "resource": "row"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "d608a590-c464-4127-b398-685e26bbfc02",
@@ -1082,9 +1017,7 @@
         "sendHeaders": true,
         "specifyHeaders": "keypair",
         "url": "https://huggingface.co/api/spaces/zero-gpu/quota"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "b268b893-8fe2-48a2-94f6-1e0bb50d70bf",
@@ -1097,9 +1030,7 @@
       ],
       "parameters": {
         "mode": "append"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "ee51ddec-fc48-47fc-9fd4-0cf92a805158",
@@ -1131,9 +1062,7 @@
         },
         "sendHeaders": true,
         "url": "={{ $('Generate TTS Segments').item.json.scene.presenter_image_url || $('Build Reel Spec').first().json.presenter_image_url }}"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "d36795c3-65fe-4190-85d6-208d2ac1fb6d",
@@ -1168,8 +1097,190 @@
           ]
         }
       },
-      "credentials": null,
-      "onError": null
+      "disabled": false
+    },
+    {
+      "id": "a2d62691-9b36-4ea4-9b64-1164b64019ed",
+      "name": "Crop Reviewed Shop Motif",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        288
+      ],
+      "parameters": {
+        "operation": "crop",
+        "dataPropertyName": "asset",
+        "width": "={{ $('Collect Image Assets').item.json.crop[2] }}",
+        "height": "={{ $('Collect Image Assets').item.json.crop[3] }}",
+        "positionX": "={{ $('Collect Image Assets').item.json.crop[0] }}",
+        "positionY": "={{ $('Collect Image Assets').item.json.crop[1] }}",
+        "options": {
+          "destinationKey": "asset",
+          "format": "png",
+          "fileName": "reviewed_shop_motif.png"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "compose",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.compose }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "blur916"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "plain",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.compose }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "2998d660-d323-4e3f-a884-612c8bcc2b90",
+      "name": "Route By Compose",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const item = $input.item;\nif (!item.binary || !item.binary.asset) throw new Error('asset binary missing');\nitem.binary.bg = item.binary.asset;\nreturn item;"
+      },
+      "id": "30d9d3d2-1552-475a-ad64-320675e7bf8b",
+      "name": "Duplicate For Composite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "multiStep",
+        "dataPropertyName": "bg",
+        "operations": {
+          "operations": [
+            {
+              "operation": "resize",
+              "resizeOption": "ignoreAspectRatio",
+              "width": 720,
+              "height": 1280
+            },
+            {
+              "operation": "blur",
+              "blurRadius": 45
+            },
+            {
+              "operation": "draw",
+              "primitive": "rectangle",
+              "color": "#00000026",
+              "startPositionX": 0,
+              "startPositionY": 0,
+              "endPositionX": 720,
+              "endPositionY": 1280
+            }
+          ]
+        },
+        "options": {
+          "destinationKey": "bg",
+          "format": "png",
+          "fileName": "bg.png"
+        }
+      },
+      "id": "de7d0b30-ea3e-4b6b-9bfd-c4d72c35daf6",
+      "name": "Blurred Backdrop 916",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "dataPropertyName": "asset",
+        "resizeOption": "ignoreAspectRatio",
+        "width": "={{ $json.fit_w }}",
+        "height": "={{ $json.fit_h }}",
+        "options": {
+          "destinationKey": "asset",
+          "format": "png",
+          "fileName": "fg.png"
+        }
+      },
+      "id": "c55f7556-efba-49f7-a5ab-b1949e75bb38",
+      "name": "Fit Foreground 916",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "composite",
+        "dataPropertyName": "bg",
+        "dataPropertyNameComposite": "asset",
+        "positionX": "={{ $json.pad_x }}",
+        "positionY": "={{ $json.pad_y }}",
+        "operator": "Over",
+        "options": {
+          "destinationKey": "asset",
+          "format": "png",
+          "fileName": "motif916.png"
+        }
+      },
+      "id": "1acb1776-bcb3-456d-99ec-1c46f66eb670",
+      "name": "Composite 9:16",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
     }
   ],
   "connections": {
@@ -1211,17 +1322,6 @@
         [
           {
             "node": "Fetch Asset Binary",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch Asset Binary": {
-      "main": [
-        [
-          {
-            "node": "Store Asset",
             "type": "main",
             "index": 0
           }
@@ -1652,11 +1752,162 @@
           }
         ]
       ]
+    },
+    "Fetch Asset Binary": {
+      "main": [
+        [
+          {
+            "node": "Crop Reviewed Shop Motif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crop Reviewed Shop Motif": {
+      "main": [
+        [
+          {
+            "node": "Route By Compose",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Compose": {
+      "main": [
+        [
+          {
+            "node": "Duplicate For Composite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate For Composite": {
+      "main": [
+        [
+          {
+            "node": "Blurred Backdrop 916",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blurred Backdrop 916": {
+      "main": [
+        [
+          {
+            "node": "Fit Foreground 916",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fit Foreground 916": {
+      "main": [
+        [
+          {
+            "node": "Composite 9:16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composite 9:16": {
+      "main": [
+        [
+          {
+            "node": "Store Asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "timezone": "Europe/Berlin"
   },
-  "pinData": {}
+  "tags": [],
+  "nodeGroups": [
+    {
+      "id": "39b27029-6f50-49ae-bce9-8a5771319b83",
+      "name": "Freigaben und Produktmotive",
+      "nodeNames": [
+        "Load Queue Rows",
+        "Fetch ZeroGPU Quota",
+        "Build Reel Spec",
+        "Quota Guard",
+        "Collect Image Assets",
+        "Fetch Asset Binary",
+        "Crop Reviewed Shop Motif",
+        "Store Asset",
+        "Attach Asset Key"
+      ],
+      "description": "Prüft Queue, Stimme, Bildfreigabe und GPU-Budget; lädt exakte Originale und stellt freigegebene Motive frisch bereit."
+    },
+    {
+      "id": "9bb64c3e-8d2c-45b5-8ba5-5312229e31c4",
+      "name": "Stimme und Presenter",
+      "nodeNames": [
+        "Fetch Luisa Ref MP3",
+        "Upload Luisa Ref To HF",
+        "Fetch Mia Crop",
+        "Generate TTS Segments",
+        "Route By Scene Kind",
+        "Store Narration WAV",
+        "Normalize Narration",
+        "Fetch Normalized WAV",
+        "Fetch Scene Presenter Image",
+        "Attach Scene And Mia",
+        "Upload To LongCat",
+        "Build LongCat Payloads",
+        "Submit LongCat Job",
+        "Poll LongCat Result",
+        "Parse LongCat Result",
+        "Download LongCat MP4",
+        "Store Clip MP4",
+        "Backup Clip To Catbox",
+        "Attach Clip URL",
+        "Store Scene WAV",
+        "Backup WAV To Catbox",
+        "Attach Audio URL",
+        "Merge Scene Branches"
+      ],
+      "description": "Erzeugt fünf Sprachsegmente und die zufällig gewählten Presenter-Szenen; führt beide Medienzweige zusammen."
+    },
+    {
+      "id": "8dfe3aa6-75a5-4a5d-ba56-2733d570bc4b",
+      "name": "Render, Inbox und Meldung",
+      "nodeNames": [
+        "Assemble Render Spec",
+        "Render Presenter Reel",
+        "Fetch Rendered Reel",
+        "Zernio Presign Video",
+        "Combine Video Binary & Presign URL",
+        "Upload MP4 To Zernio CDN",
+        "Prepare Zernio Draft Payload",
+        "Zernio TikTok Draft API (@bizpunk72)",
+        "Validate Draft Receipt",
+        "Mark Queue Row Rendered",
+        "Send Telegram Notice"
+      ],
+      "description": "Rendert und lädt das Reel hoch, prüft den AI-gekennzeichneten Inbox-Beleg und sendet die korrekte Telegram-Meldung."
+    }
+  ]
 }

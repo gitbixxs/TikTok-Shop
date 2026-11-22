@@ -1,298 +1,10 @@
 {
   "id": "LS7wyhnaGW8nDfZl",
   "name": "TTS_01_Product_And_Outlier_Radar",
-  "active": true,
-  "isArchived": false,
-  "versionId": "39d47690-b49d-490a-bb39-c1043d4ee9ca",
-  "activeVersionId": "19d29f05-c510-45d5-8951-9611a73d30a3",
-  "triggerCount": 3,
-  "nodeCount": 27,
-  "createdAt": "2026-10-25T16:07:39.608Z",
-  "updatedAt": "2026-11-06T17:06:46.054Z",
-  "settings": {
-    "executionOrder": "v1",
-    "availableInMCP": true,
-    "saveExecutionProgress": true,
-    "saveManualExecutions": true,
-    "saveDataErrorExecution": "all"
-  },
-  "tags": [],
-  "parentFolderId": null,
   "description": "TikTok-Shop Radar v2.1: Checks @bizpunk72 live readiness, discovers 5 weekly viral trend candidates every Sunday (status=candidate), and provides 1-Click Telegram Inline Approval (Approve / Winner / Pause).",
-  "connections": {
-    "Manual Trigger": {
-      "main": [
-        [
-          {
-            "node": "Load Approved Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Approved Products": {
-      "main": [
-        [
-          {
-            "node": "Fetch BizPunk72 Profile",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch BizPunk72 Profile": {
-      "main": [
-        [
-          {
-            "node": "Evaluate Account & Sunday Apify 5-Candidate Radar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Insert New Trend Candidates Into tts_products": {
-      "main": [
-        [
-          {
-            "node": "Send Telegram 1-Click Candidate Approval Card",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Daily 07:00 Radar": {
-      "main": [
-        [
-          {
-            "node": "Load Approved Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Sunday 06:30 Weekly Apify Trend Discovery": {
-      "main": [
-        [
-          {
-            "node": "Load Approved Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Telegram 1-Click Approval Callback": {
-      "main": [
-        [
-          {
-            "node": "Parse Telegram 1-Click Approval",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Parse Telegram 1-Click Approval": {
-      "main": [
-        [
-          {
-            "node": "Update Product Status In tts_products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Update Product Status In tts_products": {
-      "main": [
-        [
-          {
-            "node": "Confirm Status Change In Telegram",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Evaluate Account & Sunday Apify 5-Candidate Radar": {
-      "main": [
-        [
-          {
-            "node": "Route Stale-Pause vs Radar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Route Stale-Pause vs Radar": {
-      "main": [
-        [
-          {
-            "node": "Auto-Pause Stale Candidates",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Process US Keyword Batches",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Score US Winners & Build DE Match Query": {
-      "main": [
-        [
-          {
-            "node": "Build Outlier Video Queries",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Apify DE Match Search (country=DE)": {
-      "main": [
-        [
-          {
-            "node": "Map Product Links & Packshots",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Build Outlier Video Queries": {
-      "main": [
-        [
-          {
-            "node": "Apify US Outlier Video Scrape (clockworks)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Apify US Outlier Video Scrape (clockworks)": {
-      "main": [
-        [
-          {
-            "node": "Map Outlier Videos To Winners",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Map Outlier Videos To Winners": {
-      "main": [
-        [
-          {
-            "node": "Build Reference URL Requests",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Build Reference URL Requests": {
-      "main": [
-        [
-          {
-            "node": "Resolve Public Reference URLs",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Resolve Public Reference URLs": {
-      "main": [
-        [
-          {
-            "node": "Attach Public Reference URLs",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Attach Public Reference URLs": {
-      "main": [
-        [
-          {
-            "node": "Apify DE Match Search (country=DE)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Map Product Links & Packshots": {
-      "main": [
-        [
-          {
-            "node": "Verify DE Product And Reference Compatibility",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Verify DE Product And Reference Compatibility": {
-      "main": [
-        [
-          {
-            "node": "Insert New Trend Candidates Into tts_products",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Insert Outlier Reference Into tts_outlier_videos",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Process US Keyword Batches": {
-      "main": [
-        [
-          {
-            "node": "Score US Winners & Build DE Match Query",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Apify US Bestseller Search (country=US)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Apify US Bestseller Search (country=US)": {
-      "main": [
-        [
-          {
-            "node": "Process US Keyword Batches",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
+  "active": true,
+  "versionId": "ce1ad4ea-3ea4-470e-9244-e38e6ea5ce16",
+  "activeVersionId": "ce1ad4ea-3ea4-470e-9244-e38e6ea5ce16",
   "nodes": [
     {
       "id": "248a4d1c-16da-400e-abf4-9c4c281bdb18",
@@ -401,7 +113,8 @@
             "problem_solved": "={{ $json.problem_solved }}",
             "key_specs": "={{ $json.key_specs }}",
             "flop_alternatives_json": "={{ $json.flop_alternatives_json }}",
-            "status": "={{ $json.status }}"
+            "status": "={{ $json.status }}",
+            "product_images_json": "={{ $json.product_images_json }}"
           }
         }
       },
@@ -420,7 +133,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "={{ $(\"Map Product Links & Packshots\").item.json.tg_text }}",
+        "text": "={{ (JSON.parse($json.product_images_json).find(v => v && typeof v === 'object').card_text || ('PRODUKT- UND BILDERFREIGABE\\n' + $json.product_name + '\\nDE-Angebot: ' + $json.tiktok_shop_url + '\\nBitte die zugehörigen Galerie-Fotos oberhalb prüfen. Freigeben gilt für Produkt und alle Motive; unpassende Motive bitte pausieren.')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -428,22 +141,22 @@
               "row": {
                 "buttons": [
                   {
+                    "text": "Produkt + Bilder freigeben",
                     "additionalFields": {
-                      "callback_data": "={{ $(\"Map Product Links & Packshots\").item.json.cb_approve }}"
-                    },
-                    "text": "✅ Freigeben (Approved)"
+                      "callback_data": "={{ 'tts_gapprove|' + $json.id + '|' + JSON.parse($json.product_images_json).find(v => v && typeof v === 'object').revision }}"
+                    }
                   },
                   {
+                    "text": "Winner + Bilder freigeben",
                     "additionalFields": {
-                      "callback_data": "={{ $(\"Map Product Links & Packshots\").item.json.cb_winner }}"
-                    },
-                    "text": "🏆 Winner (Dauer-Skalierung)"
+                      "callback_data": "={{ 'tts_gwinner|' + $json.id + '|' + JSON.parse($json.product_images_json).find(v => v && typeof v === 'object').revision }}"
+                    }
                   },
                   {
+                    "text": "Pausieren / ablehnen",
                     "additionalFields": {
-                      "callback_data": "={{ $(\"Map Product Links & Packshots\").item.json.cb_pause }}"
-                    },
-                    "text": "⏸️ Pausieren (Skip)"
+                      "callback_data": "={{ 'tts_gpause|' + $json.id + '|' + JSON.parse($json.product_images_json).find(v => v && typeof v === 'object').revision }}"
+                    }
                   }
                 ]
               }
@@ -545,7 +258,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const raw = $input.first()?.json || {};\nconst q = raw.callback_query || raw;\nconst queryId = String(q.id || '');\nconst msg = q.message || {};\nconst data = String(q.data || '');\nconst parts = data.split('|');\nconst cmd = parts[0] || '';\nconst productKey = parts[1] || '';\n\nlet newStatus = 'approved';\nlet label = '✅ Produkt freigegeben (status = approved) — wird automatisch produziert!';\nif (cmd === 'tts_pause') {\n  newStatus = 'paused';\n  label = '⏸️ Produkt pausiert (status = paused) — wird übersprungen.';\n} else if (cmd === 'tts_winner') {\n  newStatus = 'winner';\n  label = '🏆 Produkt als WINNER markiert (status = winner) — Dauer-Skalierung aktiv!';\n}\n\nreturn [{\n  json: {\n    query_id: queryId,\n    product_key: productKey,\n    new_status: newStatus,\n    answer_text: label,\n    chat_id: msg.chat?.id || $env.TELEGRAM_CHAT_ID\n  }\n}];"
+        "jsCode": "const raw = $input.first()?.json || {};\nconst q = raw.callback_query || raw;\nconst msg = q.message || {};\nconst chat = String($env.TELEGRAM_CHAT_ID || '');\nif (!chat || String(msg.chat?.id || '') !== chat || String(q.from?.id || '') !== chat) return [];\nconst parts = String(q.data || '').split('|');\nconst actions = {tts_approve: 'approved', tts_winner: 'winner', tts_pause: 'paused', tts_gapprove: 'approved', tts_gwinner: 'winner', tts_gpause: 'paused'};\nconst newStatus = actions[parts[0]];\nif (!newStatus) return [];\nconst gallery = parts[0].startsWith('tts_g');\nif (gallery && (!/^\\d+$/.test(parts[1] || '') || !/^[a-z0-9_-]{5,32}$/i.test(parts[2] || ''))) return [];\nif (!gallery && !/^prod_[a-z0-9_]+$/i.test(parts[1] || '')) return [];\nreturn [{json: {query_id: String(q.id || ''), product_row_id: gallery ? parts[1] : '0', product_key: gallery ? '' : parts[1], revision: gallery ? parts[2] : '', gallery_action: gallery, new_status: newStatus, message_id: msg.message_id, original_text: String(msg.text || '').slice(0, 3400), chat_id: chat, sender_id: String(q.from.id)}}];\n"
       }
     },
     {
@@ -578,11 +291,12 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "status": "={{ $json.new_status }}"
+            "status": "={{ $json.new_status }}",
+            "product_images_json": "={{ $json.product_images_json }}"
           }
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "stopWorkflow"
     },
     {
       "id": "4e55ed98-87f1-4c77-a5bf-7b7fa34e1b1d",
@@ -595,14 +309,19 @@
       ],
       "parameters": {
         "resource": "message",
-        "operation": "sendMessage",
-        "chatId": "={{ $(\"Parse Telegram 1-Click Approval\").first().json.chat_id }}",
-        "text": "={{ $(\"Parse Telegram 1-Click Approval\").first().json.answer_text + \" (\" + $(\"Parse Telegram 1-Click Approval\").first().json.product_key + \")\" }}",
+        "operation": "editMessageText",
+        "chatId": "={{ $('Bind Gallery Approval').first().json.chat_id }}",
+        "messageId": "={{ $('Bind Gallery Approval').first().json.message_id }}",
+        "text": "={{ $('Bind Gallery Approval').first().json.answer_text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": []
+        },
         "additionalFields": {
-          "appendAttribution": false
+          "parse_mode": "HTML"
         }
       },
-      "onError": "continueRegularOutput",
+      "onError": "stopWorkflow",
       "webhookId": "505f275d-fed0-4e3a-983f-21f8fcff1c8f",
       "credentials": {
         "telegramApi": {
@@ -961,52 +680,472 @@
           "reset": false
         }
       }
+    },
+    {
+      "id": "d63d9c3f-e5e7-4dd5-a99a-794f3c211433",
+      "name": "Fetch Exact DE Gallery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1860,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/memo23~tiktok-shop-scraper/run-sync-get-dataset-items?timeout=120&memory=256&maxTotalChargeUsd=0.03",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "apifyApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({productUrls: [$json.tiktok_shop_url], region: 'DE', includeDetails: true, includeReviews: false, includeSalesTrend: false, maxItems: 1}) }}",
+        "options": {
+          "timeout": 150000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "apifyApi": {
+          "id": "N70IE3iHJGwljo2E",
+          "name": "Apify account DS24"
+        }
+      }
+    },
+    {
+      "id": "98794f6d-1bdc-46ac-a929-6945434fa267",
+      "name": "Prepare Exact DE Gallery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        480
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const candidate = $('Verify DE Product And Reference Compatibility').item.json;\nconst detail = $input.item.json;\nconst source = String(candidate.tiktok_shop_url || '');\nconst deId = source.match(/^https:\\/\\/shop\\.tiktok\\.com\\/de\\/pdp\\/(\\d{10,})$/)?.[1];\nif (!deId || String(detail.productId) !== deId || detail.saleRegion !== 'DE' || detail.source?.ref !== source) return null;\nconst seen = new Set();\nconst urls = (Array.isArray(detail.images) ? detail.images : []).filter(u => {\n  if (!/^https:\\/\\/p\\d+-[a-z0-9-]+\\.(?:tiktokcdn-eu\\.com|tiktokcdn\\.com|ttcdn-us\\.com)\\/tos-[^#\\s]+$/i.test(String(u))) return false;\n  const key = u.replace(/^https:\\/\\/[^/]+/, '').split('~')[0].split('?')[0];\n  if (seen.has(key)) return false;\n  seen.add(key);\n  return true;\n}).slice(0, 5);\nif (urls.length < 3) return null;\nconst review = {status: 'pending', product_id: candidate.product_key, de_product_id: deId, source_url: source, scope: 'production_exact_de_listing', revision: String($execution.id) + '-' + deId.slice(-6), urls, reviewed_by: '', reviewed_at: '', prepared_at: new Date().toISOString()};\nreview.card_text = 'PRODUKT- UND BILDERFREIGABE\\n' + String(candidate.product_name || candidate.product_key).slice(0, 300) + '\\n\\nDE-Angebot: ' + source + '\\n\\nBitte alle ' + urls.length + ' Bildlinks öffnen und prüfen:\\n' + urls.map((u, i) => 'Motiv ' + (i + 1) + ': ' + u).join('\\n') + '\\n\\nNur freigeben, wenn sämtliche Motive zum exakten Angebot passen: keine fremden Modelle/Varianten, Gesichter, Vorher-Nachher-Panels, App-Oberflächen oder ungeprüften Werbeversprechen. Die Freigabe gilt für Produkt UND Galerie im Rahmen der Shop-Nutzung. Bei ungeeigneten Bildern bitte pausieren.\\nRevision: ' + review.revision;\nreturn {json: {...candidate, packshot_image_url: urls[0], product_images_json: JSON.stringify([...urls, review])}};\n"
+      }
+    },
+    {
+      "id": "b53a892c-787f-4a72-ad98-42d830761502",
+      "name": "Load Product For Approval",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        736
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "WpSO5UjIegQz7I8H"
+        },
+        "returnAll": true,
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.product_row_id }}"
+            },
+            {
+              "keyName": "product_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.product_key }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b0d3da27-73b9-48eb-8cfa-e1baee3357e8",
+      "name": "Bind Gallery Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        736
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const action = $('Parse Telegram 1-Click Approval').first().json;\nconst products = $input.all().map(i => i.json).filter(p => p.product_key);\nif (products.length !== 1) throw new Error('APPROVAL_BLOCKED: exact product row required');\nconst product = products[0];\nif (action.gallery_action ? String(product.id) !== action.product_row_id : product.product_key !== action.product_key) throw new Error('APPROVAL_BLOCKED: product mismatch');\nconst gallery = JSON.parse(product.product_images_json || '[]');\nconst review = gallery.find(v => v && typeof v === 'object' && v.product_id === product.product_key);\nif (action.gallery_action) {\n  if (!review || review.revision !== action.revision || review.status !== 'pending' || !Array.isArray(review.urls) || review.urls.length < 3 || review.urls.length > 20 || new Set(review.urls).size !== review.urls.length || review.source_url !== product.tiktok_shop_url || review.source_url !== 'https://shop.tiktok.com/de/pdp/' + review.de_product_id || !['production_exact_de_listing', 'production_approved_source_crops'].includes(review.scope)) throw new Error('APPROVAL_BLOCKED: stale or invalid gallery card');\n  review.status = action.new_status === 'paused' ? 'rejected' : 'accepted';\n  review.reviewed_by = 'telegram:' + action.sender_id;\n  review.reviewed_at = new Date().toISOString();\n}\nconst label = {approved: 'FREIGEGEBEN (approved)', winner: 'WINNER (winner)', paused: 'PAUSIERT (paused)'}[action.new_status];\nconst galleryLabel = review?.status === 'accepted' ? 'Bilder freigegeben' : 'Bilder nicht freigegeben; keine Produktion';\nconst text = action.original_text + '\\n\\nENTSCHEIDUNG: ' + label + '\\nProdukt: ' + String(product.product_name || product.product_key).slice(0, 220) + '\\nGalerie: ' + galleryLabel;\nconst escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn [{json: {...action, product_key: product.product_key, product_images_json: JSON.stringify(gallery), answer_text: escaped}}];\n"
+      }
     }
   ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Approved Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Approved Products": {
+      "main": [
+        [
+          {
+            "node": "Fetch BizPunk72 Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch BizPunk72 Profile": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Account & Sunday Apify 5-Candidate Radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert New Trend Candidates Into tts_products": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram 1-Click Candidate Approval Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 07:00 Radar": {
+      "main": [
+        [
+          {
+            "node": "Load Approved Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sunday 06:30 Weekly Apify Trend Discovery": {
+      "main": [
+        [
+          {
+            "node": "Load Approved Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram 1-Click Approval Callback": {
+      "main": [
+        [
+          {
+            "node": "Parse Telegram 1-Click Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Product Status In tts_products": {
+      "main": [
+        [
+          {
+            "node": "Confirm Status Change In Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Account & Sunday Apify 5-Candidate Radar": {
+      "main": [
+        [
+          {
+            "node": "Route Stale-Pause vs Radar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Stale-Pause vs Radar": {
+      "main": [
+        [
+          {
+            "node": "Auto-Pause Stale Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process US Keyword Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score US Winners & Build DE Match Query": {
+      "main": [
+        [
+          {
+            "node": "Build Outlier Video Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify DE Match Search (country=DE)": {
+      "main": [
+        [
+          {
+            "node": "Map Product Links & Packshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Outlier Video Queries": {
+      "main": [
+        [
+          {
+            "node": "Apify US Outlier Video Scrape (clockworks)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify US Outlier Video Scrape (clockworks)": {
+      "main": [
+        [
+          {
+            "node": "Map Outlier Videos To Winners",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Outlier Videos To Winners": {
+      "main": [
+        [
+          {
+            "node": "Build Reference URL Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Reference URL Requests": {
+      "main": [
+        [
+          {
+            "node": "Resolve Public Reference URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Public Reference URLs": {
+      "main": [
+        [
+          {
+            "node": "Attach Public Reference URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Public Reference URLs": {
+      "main": [
+        [
+          {
+            "node": "Apify DE Match Search (country=DE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Product Links & Packshots": {
+      "main": [
+        [
+          {
+            "node": "Verify DE Product And Reference Compatibility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify DE Product And Reference Compatibility": {
+      "main": [
+        [
+          {
+            "node": "Insert Outlier Reference Into tts_outlier_videos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Exact DE Gallery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process US Keyword Batches": {
+      "main": [
+        [
+          {
+            "node": "Score US Winners & Build DE Match Query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apify US Bestseller Search (country=US)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify US Bestseller Search (country=US)": {
+      "main": [
+        [
+          {
+            "node": "Process US Keyword Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Exact DE Gallery": {
+      "main": [
+        [
+          {
+            "node": "Prepare Exact DE Gallery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Exact DE Gallery": {
+      "main": [
+        [
+          {
+            "node": "Insert New Trend Candidates Into tts_products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Telegram 1-Click Approval": {
+      "main": [
+        [
+          {
+            "node": "Load Product For Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Product For Approval": {
+      "main": [
+        [
+          {
+            "node": "Bind Gallery Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bind Gallery Approval": {
+      "main": [
+        [
+          {
+            "node": "Update Product Status In tts_products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "timezone": "Europe/Berlin"
+  },
+  "tags": [],
   "nodeGroups": [
     {
-      "id": "3d067d2f-194e-42db-ae54-6b0f8292e9e6",
-      "name": "Katalogstatus prüfen",
+      "id": "b1e4891a-b6c5-4e6f-b70a-cc14267805c4",
+      "name": "Radar und exakte Shop-Galerien",
       "nodeNames": [
         "Load Approved Products",
         "Fetch BizPunk72 Profile",
-        "Evaluate Account & Sunday Apify 5-Candidate Radar"
-      ],
-      "description": "Liest vorhandene Produkte und den Kontostatus als Grundlage für die nächste Suche."
-    },
-    {
-      "id": "6433f0cd-aa66-49b5-939c-d7dea0b4e327",
-      "name": "Passende Kandidaten entdecken",
-      "nodeNames": [
+        "Evaluate Account & Sunday Apify 5-Candidate Radar",
+        "Insert New Trend Candidates Into tts_products",
+        "Send Telegram 1-Click Candidate Approval Card",
+        "Map Product Links & Packshots",
+        "Apify US Bestseller Search (country=US)",
         "Route Stale-Pause vs Radar",
         "Auto-Pause Stale Candidates",
-        "Process US Keyword Batches",
-        "Apify US Bestseller Search (country=US)",
         "Score US Winners & Build DE Match Query",
+        "Apify DE Match Search (country=DE)",
+        "Insert Outlier Reference Into tts_outlier_videos",
         "Build Outlier Video Queries",
         "Apify US Outlier Video Scrape (clockworks)",
         "Map Outlier Videos To Winners",
         "Build Reference URL Requests",
         "Resolve Public Reference URLs",
         "Attach Public Reference URLs",
-        "Apify DE Match Search (country=DE)",
-        "Map Product Links & Packshots",
         "Verify DE Product And Reference Compatibility",
-        "Insert New Trend Candidates Into tts_products",
-        "Insert Outlier Reference Into tts_outlier_videos",
-        "Send Telegram 1-Click Candidate Approval Card"
+        "Process US Keyword Batches",
+        "Fetch Exact DE Gallery",
+        "Prepare Exact DE Gallery"
       ],
-      "description": "Sucht internationale Vorlagen und passende deutsche Produkte; speichert nur geprüfte Kandidaten und pausiert Altbestände."
+      "description": "Sucht Bestseller und passende Referenzen, prüft den DE-Match und legt Kandidaten mit einer ungeprüften exakten Galerie zur Freigabe vor."
     },
     {
-      "id": "5e786867-7f2f-4f0f-b400-a72903dcfbd1",
-      "name": "Freigaben übernehmen",
+      "id": "8c7cfd48-4e23-4a1b-bd20-7ea64abcfc29",
+      "name": "Produkt- und Bilderentscheidung",
       "nodeNames": [
         "Parse Telegram 1-Click Approval",
+        "Load Product For Approval",
+        "Bind Gallery Approval",
         "Update Product Status In tts_products",
         "Confirm Status Change In Telegram"
       ],
-      "description": "Übernimmt die Entscheidung aus Telegram in den Produktstatus und bestätigt die Änderung."
+      "description": "Bindet deine Entscheidung an die aktuelle Galerie, speichert sie und markiert die ursprüngliche Karte mit dem tatsächlichen Status."
     }
   ]
 }
