@@ -3,8 +3,8 @@
   "name": "TTS_06_Presenter_Spec_Builder",
   "description": "Builds new presenter specs at 08:00/13:30/19:30 Europe/Berlin from approved/winner products with accepted exact-DE galleries (3–5 motifs). Random product/presenter hook; CTA always presenter. No automatic public TikTok publication.",
   "active": true,
-  "versionId": "943ad3f4-9f3a-4e25-9631-5b31b4b47376",
-  "activeVersionId": "943ad3f4-9f3a-4e25-9631-5b31b4b47376",
+  "versionId": "b8ff27d9-f822-40e7-a378-aea53b9d9f90",
+  "activeVersionId": "b8ff27d9-f822-40e7-a378-aea53b9d9f90",
   "nodes": [
     {
       "id": "c70025d8-e569-4a9e-b40b-d36bd7d0040d",
@@ -147,7 +147,7 @@
     },
     {
       "id": "876ba37c-01fc-4da4-8ee3-1d93ae2bc5bf",
-      "name": "3x Daily Spec Builder (08:00/13:30/19:30)",
+      "name": "Daily Spec Builder 08:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
@@ -162,18 +162,6 @@
               "field": "days",
               "triggerAtHour": 8,
               "triggerAtMinute": 0
-            },
-            {
-              "daysInterval": 1,
-              "field": "days",
-              "triggerAtHour": 13,
-              "triggerAtMinute": 30
-            },
-            {
-              "daysInterval": 1,
-              "field": "days",
-              "triggerAtHour": 19,
-              "triggerAtMinute": 30
             }
           ]
         }

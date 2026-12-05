@@ -3,8 +3,8 @@
   "name": "TTS_05_Presenter_Reel_Factory",
   "description": "Quota-guarded presenter Reels at 08:30/14:00/20:00 Europe/Berlin. Reviewed exact-DE motifs, Florian Edge or Luisa. AI-disclosed Creator Inbox drafts only; native Shop cart and public publication remain manual.",
   "active": true,
-  "versionId": "4fb7992b-811a-4b1a-b8af-45e5dfc82a45",
-  "activeVersionId": "4fb7992b-811a-4b1a-b8af-45e5dfc82a45",
+  "versionId": "7603a47c-29dc-4349-beb0-780f3b8de1f1",
+  "activeVersionId": "7603a47c-29dc-4349-beb0-780f3b8de1f1",
   "nodes": [
     {
       "id": "8736c9f7-3d98-4b51-9f4c-be58358d378f",
@@ -1066,7 +1066,7 @@
     },
     {
       "id": "d36795c3-65fe-4190-85d6-208d2ac1fb6d",
-      "name": "3x Daily Presenter Reels (08:30/14:00/20:00)",
+      "name": "Daily Presenter Reel 08:30",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
@@ -1081,18 +1081,6 @@
               "field": "days",
               "triggerAtHour": 8,
               "triggerAtMinute": 30
-            },
-            {
-              "daysInterval": 1,
-              "field": "days",
-              "triggerAtHour": 14,
-              "triggerAtMinute": 0
-            },
-            {
-              "daysInterval": 1,
-              "field": "days",
-              "triggerAtHour": 20,
-              "triggerAtMinute": 0
             }
           ]
         }
