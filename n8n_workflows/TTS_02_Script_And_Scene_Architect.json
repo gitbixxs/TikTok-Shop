@@ -1,122 +1,12 @@
 {
-  "id": "YytySstcIa4ifAlQ",
-  "name": "TTS_02_Script_And_Scene_Architect",
-  "active": true,
-  "isArchived": false,
-  "versionId": "40dda17f-b3f4-43f5-bdd3-63bdfd744047",
-  "activeVersionId": "40dda17f-b3f4-43f5-bdd3-63bdfd744047",
-  "triggerCount": 1,
-  "nodeCount": 10,
-  "createdAt": "2026-10-25T16:09:16.962Z",
-  "updatedAt": "2026-11-06T16:45:50.845Z",
-  "settings": {
-    "executionOrder": "v1",
-    "availableInMCP": true
-  },
-  "tags": [],
-  "parentFolderId": null,
-  "description": "TikTok-Shop Script & Scene Architect v2.1: Implements Test & Double-Down rule (3-5 test videos per product, auto-pause losers <1000 views, unlimited scaling for winners), HF SEO captioning, and Telegram 1-Click buttons.",
-  "connections": {
-    "Manual Trigger": {
-      "main": [
-        [
-          {
-            "node": "Load Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Products": {
-      "main": [
-        [
-          {
-            "node": "Load Outliers",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Outliers": {
-      "main": [
-        [
-          {
-            "node": "Load Avatars",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Avatars": {
-      "main": [
-        [
-          {
-            "node": "Load Video Queue",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Video Queue": {
-      "main": [
-        [
-          {
-            "node": "Load Published Posts Performance",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Published Posts Performance": {
-      "main": [
-        [
-          {
-            "node": "Test & Double-Down Selector + 8-Scene SEO Architect",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Test & Double-Down Selector + 8-Scene SEO Architect": {
-      "main": [
-        [
-          {
-            "node": "Insert Into Video Queue",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Insert Into Video Queue": {
-      "main": [
-        [
-          {
-            "node": "Send Daily Telegram Product & Hook Briefing",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "3x Daily Script Architect (07:30/13:00/19:00)": {
-      "main": [
-        [
-          {
-            "node": "Load Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
+  "success": true,
+  "versionId": "3d3ffcf4-400c-4334-aeb5-9919471b6e89",
+  "workflowId": "YytySstcIa4ifAlQ",
+  "authors": "Nils Meier (via MCP)",
+  "name": "Updated 3x Daily Script Architect (07:30/13:00/19:00)",
+  "description": "Updated nodes: 3x Daily Script Architect (07:30/13:00/19:00)",
+  "createdAt": "2026-11-20T16:08:08.109Z",
+  "updatedAt": "2026-11-20T16:08:08.109Z",
   "nodes": [
     {
       "id": "21506a71-bf6c-4d8b-8ecf-6463941d8a1f",
@@ -392,9 +282,111 @@
             }
           ]
         }
-      }
+      },
+      "disabled": true
     }
   ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Products": {
+      "main": [
+        [
+          {
+            "node": "Load Outliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Outliers": {
+      "main": [
+        [
+          {
+            "node": "Load Avatars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Avatars": {
+      "main": [
+        [
+          {
+            "node": "Load Video Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Video Queue": {
+      "main": [
+        [
+          {
+            "node": "Load Published Posts Performance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Published Posts Performance": {
+      "main": [
+        [
+          {
+            "node": "Test & Double-Down Selector + 8-Scene SEO Architect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test & Double-Down Selector + 8-Scene SEO Architect": {
+      "main": [
+        [
+          {
+            "node": "Insert Into Video Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Into Video Queue": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Telegram Product & Hook Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3x Daily Script Architect (07:30/13:00/19:00)": {
+      "main": [
+        [
+          {
+            "node": "Load Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
   "nodeGroups": [
     {
       "id": "51b13c81-1174-4878-b49f-dc6474c916a3",

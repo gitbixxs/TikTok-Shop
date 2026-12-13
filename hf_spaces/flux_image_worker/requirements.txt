@@ -1,0 +1,9 @@
+gradio==6.31.0
+spaces==0.52.1
+torch==2.9.1
+diffusers==0.41.0
+transformers==5.9.0
+accelerate==1.10.0
+sentencepiece==0.2.3
+safetensors==0.8.0
+Pillow==11.3.0

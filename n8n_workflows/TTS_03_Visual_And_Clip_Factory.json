@@ -1,5 +1,12 @@
 {
-  "name": "TTS_03_Visual_And_Clip_Factory",
+  "success": true,
+  "versionId": "62ab7398-30f1-4345-9118-11149293155e",
+  "workflowId": "aLRjC7ZZ4MhqARJw",
+  "authors": "Nils Meier (via MCP)",
+  "name": "Updated 3x Daily Visual Factory (08:00/13:30/19:30)",
+  "description": "Updated nodes: 3x Daily Visual Factory (08:00/13:30/19:30)",
+  "createdAt": "2026-11-20T16:08:08.497Z",
+  "updatedAt": "2026-11-20T16:08:08.497Z",
   "nodes": [
     {
       "id": "9cc4ade6-e064-49b0-9a56-178cd6c1ce7d",
@@ -10,9 +17,7 @@
         0,
         0
       ],
-      "parameters": {},
-      "credentials": null,
-      "onError": null
+      "parameters": {}
     },
     {
       "id": "227a05bb-75ff-45b1-8484-71c06a779715",
@@ -33,8 +38,7 @@
         },
         "returnAll": true
       },
-      "credentials": null,
-      "onError": null
+      "executeOnce": true
     },
     {
       "id": "fc77bc04-a716-4dd1-9e48-b2cb216678f5",
@@ -50,7 +54,6 @@
         "language": "javaScript",
         "mode": "runOnceForAllItems"
       },
-      "credentials": null,
       "onError": "continueRegularOutput"
     },
     {
@@ -87,9 +90,7 @@
             "render_status": "={{ $json.render_status }}"
           }
         }
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "b6151f62-9b00-4625-84b3-da12350b5826",
@@ -124,8 +125,7 @@
           ]
         }
       },
-      "credentials": null,
-      "onError": null
+      "disabled": true
     },
     {
       "id": "b8888888-8888-4888-8888-8888888888b8",
@@ -146,8 +146,8 @@
         "resource": "row",
         "returnAll": true
       },
-      "credentials": null,
-      "onError": null
+      "alwaysOutputData": true,
+      "executeOnce": true
     },
     {
       "id": "vision-judge-001",
@@ -187,9 +187,7 @@
           "includeInputData": true
         },
         "specifyBody": "json"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "assemble-001",
@@ -204,9 +202,7 @@
         "jsCode": "const inputItems = $input.all().map(i => i.json || {});\n// Blocked path (Has Reference Lookup false, or Emit Scene Frames blocked): mark row, no judge needed.\nif (inputItems.length && inputItems[0].__blocked) {\n  return [{ json: { ...inputItems[0].__target, render_status: 'blocked_no_reference', vision_rejections_json: '[]' } }];\n}\nconst verdictItems = inputItems;\nconst sceneItems = $('Emit Scene Frames').all().map(i => i.json || {});\nif (!sceneItems.length || !sceneItems[0].__target) return [];\nconst first = sceneItems[0];\nconst target = first.__target;\nconst dePackshotUrl = first.__de_packshot || '';\n\nconst good = [];\nconst rejected = [];\nsceneItems.forEach((s, i) => {\n  const j = verdictItems[i] || {};\n  const ref = { ref_scene_no: s.ref_scene_no, reference_clip_url: s.reference_clip_url, ref_start_sec: s.ref_start_sec, ref_end_sec: s.ref_end_sec, frame_url: s.frame_url || '' };\n  const content = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';\n  const m = String(content).match(/\\{[\\s\\S]*\\}/);\n  let ok = false, zone = 'none', reason = 'vision_error';\n  try {\n    const v = m ? JSON.parse(m[0]) : null;\n    ok = !!(v && v.ok);\n    zone = v && v.overlay_zone ? String(v.overlay_zone).toLowerCase() : 'none';\n    reason = v && v.reason ? String(v.reason) : (j.choices ? 'unparseable' : 'vision_error');\n  } catch (e) { reason = 'unparseable'; }\n  // SOFTENED GATE: accept real product footage with overlays ONLY in bottom third\n  if (ok && (zone === 'none' || zone === 'bottom')) {\n    ref.cover_overlay = zone === 'bottom';\n    good.push(ref);\n  } else {\n    rejected.push({ scene_no: s.ref_scene_no, reason: ok ? 'overlay_' + zone : reason });\n  }\n});\n\nlet scenes = [];\ntry { scenes = JSON.parse(target.scenes_json || '[]'); } catch (e) { scenes = []; }\nif (!scenes.length || good.length < 2) {\n  return [{ json: { ...target, render_status: 'blocked_no_reference', vision_rejections_json: JSON.stringify(rejected) } }];\n}\n\nconst lastIdx = scenes.length - 1;\nconst enrichedScenes = scenes.map((s, i) => {\n  const isLast = i === lastIdx && scenes.length > 1;\n  if (isLast) return { ...s, ref_scene_no: null, reference_clip_url: '', generated_clip_url: '', generated_image_url: dePackshotUrl || s.generated_image_url || '' };\n  if (i < good.length) {\n    const pick = good[i];\n    return { ...s, ref_scene_no: pick.ref_scene_no, reference_clip_url: pick.reference_clip_url, ref_start_sec: pick.ref_start_sec, ref_end_sec: pick.ref_end_sec, vision_verdict: pick.cover_overlay ? 'ok_bottom_overlay' : 'ok', cover_overlay: !!pick.cover_overlay, generated_clip_url: pick.reference_clip_url, generated_image_url: pick.frame_url || dePackshotUrl || '' };\n  }\n  return { ...s, ref_scene_no: null, reference_clip_url: '', vision_verdict: 'packshot_fallback', generated_clip_url: '', generated_image_url: dePackshotUrl || s.generated_image_url || '' };\n});\n\nreturn [{ json: { ...target, scenes_json: JSON.stringify(enrichedScenes), reference_audio_url: first.__audio_url || '', vision_stats: 'usable=' + good.length + '/' + sceneItems.length, vision_rejections_json: JSON.stringify(rejected), render_status: 'ready_for_ffmpeg' } }];",
         "language": "javaScript",
         "mode": "runOnceForAllItems"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "27e3ec6b-c168-4cd3-ab05-f817e40b53bd",
@@ -239,9 +235,7 @@
           }
         },
         "options": {}
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "3093b98a-23c4-4247-ab97-eced30e16e87",
@@ -271,8 +265,7 @@
           "id": "N70IE3iHJGwljo2E",
           "name": "Apify account DS24"
         }
-      },
-      "onError": null
+      }
     },
     {
       "id": "bb787711-cea7-459b-8b9a-ca39694e83fc",
@@ -287,9 +280,7 @@
         "jsCode": "const sel = $('Analyze Reference Scenes').first().json || {};\nconst target = sel.__target || {};\nconst items = ($('Resolve Ref Public URL').first().json.data || {}).items || [];\nconst signed = (items.find(i => i.recordPublicUrl) || {}).recordPublicUrl || '';\nif (!signed) {\n  return [{ json: { __blocked: true, __target: target, __de_packshot: sel.__de_packshot || '', video_key: target.video_key, render_status: 'blocked_no_reference' } }];\n}\nlet analysis = null;\ntry {\n  analysis = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'https://ffmpeg.mafrapi.eu/api/ffmpeg/analyze-reference',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ videoUrl: signed }),\n    timeout: 120000\n  });\n} catch (e) { analysis = null; }\nconst refScenes = (analysis && Array.isArray(analysis.scenes) ? analysis.scenes : [])\n  .filter(s => s && s.reference_clip_url && Number(s.duration_sec) >= 2);\nif (!refScenes.length) {\n  return [{ json: { __blocked: true, __target: target, __de_packshot: sel.__de_packshot || '', video_key: target.video_key, render_status: 'blocked_no_reference' } }];\n}\nreturn refScenes.map((s, i) => ({ json: {\n  __target: target,\n  __de_packshot: sel.__de_packshot || '',\n  __audio_url: (analysis && analysis.reference_audio_url) || '',\n  __product_name: sel.product_name || '',\n  ref_scene_no: i + 1,\n  reference_clip_url: s.reference_clip_url,\n  ref_start_sec: s.start_sec,\n  ref_end_sec: s.end_sec,\n  frame_url: (s.frames && s.frames[0] && s.frames[0].url) || ''\n} }));",
         "language": "javaScript",
         "mode": "runOnceForAllItems"
-      },
-      "credentials": null,
-      "onError": null
+      }
     },
     {
       "id": "abda296b-2992-425d-936f-fe250a486883",
@@ -322,9 +313,7 @@
           }
         },
         "options": {}
-      },
-      "credentials": null,
-      "onError": null
+      }
     }
   ],
   "connections": {
@@ -464,9 +453,5 @@
       ]
     }
   },
-  "settings": {
-    "executionOrder": "v1",
-    "availableInMCP": true
-  },
-  "pinData": {}
+  "nodeGroups": []
 }
