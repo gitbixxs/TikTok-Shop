@@ -451,3 +451,12 @@ Apify free budget reset 15.12 (new cycle $5 cap). devcake `country=DE` broke: ru
 - **Approval replayed:** the user's `tts_gwinner|92|16232-296915` click was re-submitted through the new sub-workflow path (TMP replay exec 16369 -> TTS_01 sub-exec 16370): row 92 = `status: winner`, gallery review `accepted` (`reviewed_by telegram:376793850`), card message 1864 edited `ENTSCHEIDUNG: WINNER`, keyboard removed. Commerce niche now has a fresh eligible product for SF_10.
 - TMP workflows archived: `TMP Apify KV Keys` (repurposed as `TMP Replay TTS Approval`, 7XEMGgyyu5MAPUFa) and `TMP Apify DE Price Calib` (ZRDsnmJ2jmDjkH6M).
 
+## Funnel Loosening (2026-12-21, published `dd46633a`)
+
+User asked for a wider funnel after the 20.12 run produced only 1 candidate:
+- DE hard price band `PRICE_MIN/MAX` in `Map Product Links & Packshots`: 5-95 -> **4-150 EUR**.
+- US winner score sweet spot (`Score US Winners & Build DE Match Query`): bonus band 8-40 -> **6-60 USD**, penalty band <4 or >80 -> **<3 or >120 USD** (x0.4).
+- Winner count `slice(0,8)` -> **`slice(0,12)`**; all downstream caps raised to match: `Build Outlier Video Queries` >12, `Map Outlier Videos To Winners` >12, video candidates 32->48, `Build Reference URL Requests` >12. Candidate OUTPUT stays max 5/week — only the upstream funnel widened.
+- Cost impact: ~+50% Apify queries on outlier-video + DE-match stages (est. ~$1.3-1.6 per Sunday run vs ~$0.9). Local export synced; `test_radar_guards.cjs` PASS (cap assertions updated to the new limits).
+
+

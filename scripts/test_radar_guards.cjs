@@ -61,7 +61,7 @@ async function main() {
   assert.equal(batch.length, 1);
   assert.equal(JSON.parse(batch[0].json.video_custom_body).searchQueries.length, 8);
   assert.throws(() => build(items([meta, meta])));
-  assert.throws(() => build(items([{ ...meta, us_winners_json: JSON.stringify([...winners, winners[0]]) }])));
+  assert.throws(() => build(items([{ ...meta, us_winners_json: JSON.stringify([...winners, ...winners.slice(0, 5)]) }])));
   assert.equal(build(items([{ ...meta, us_winners_json: '[]' }])).length, 0);
   assert.equal(JSON.parse(build(items([{ ...meta, us_winners_json: JSON.stringify([winners[0], winners[0]]) }]))[0].json.video_custom_body).searchQueries.length, 1);
 
