@@ -3,8 +3,8 @@
   "name": "TTS_05_Presenter_Reel_Factory",
   "description": "Quota-guarded presenter Reels at 08:30/14:00/20:00 Europe/Berlin. Reviewed exact-DE motifs, Florian Edge or Luisa. AI-disclosed Creator Inbox drafts only; native Shop cart and public publication remain manual.",
   "active": true,
-  "versionId": "7603a47c-29dc-4349-beb0-780f3b8de1f1",
-  "activeVersionId": "7603a47c-29dc-4349-beb0-780f3b8de1f1",
+  "versionId": "e11cde0b-0fe4-41e2-84bc-c76a26bfe4db",
+  "activeVersionId": "e11cde0b-0fe4-41e2-84bc-c76a26bfe4db",
   "nodes": [
     {
       "id": "8736c9f7-3d98-4b51-9f4c-be58358d378f",
@@ -29,7 +29,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Queue-only mode: first row in tts05_presenter_queue with status='queued' wins.\n// No queue row -> return [] so scheduled runs idle instead of re-rendering a pilot spec.\nconst quotaRaw = $('Fetch ZeroGPU Quota').first().json || {};\nconst QUOTA = { base: Number(quotaRaw.base), current: Number(quotaRaw.current), overquotaUsed: Number(quotaRaw.overquotaUsed), resetsAt: quotaRaw.resetsAt || null, observed_at: new Date().toISOString() };\nconst rows = $('Load Queue Rows').all();\nlet spec = null;\nlet queueReelKey = '';\nfor (const it of rows) {\n  const r = it.json || {};\n  if (String(r.status || '').toLowerCase() === 'queued' && r.spec_json) {\n    try { spec = JSON.parse(String(r.spec_json)); queueReelKey = String(r.reel_key || ''); break; }\n    catch (e) { throw new Error('Queue row ' + (r.reel_key || '?') + ' has invalid spec_json: ' + e.message); }\n  }\n}\nif (!spec) return [];\nif (!['edge', 'chatterbox'].includes(spec.voice_engine)) throw new Error('BLOCKED_STALE_SPEC: explicit voice_engine required for ' + queueReelKey);\nif (spec.voice_engine === 'edge' && spec.edge_voice !== 'de-DE-FlorianMultilingualNeural') throw new Error('BLOCKED_VOICE: Florian Edge voice required');\nif (/0mi6t6/.test(String(spec.voice_ref_url || ''))) throw new Error('BLOCKED_VOICE: deprecated male clone reference');\nconst male = /selpz4|u15h88|sklwct|fc5919/.test(String(spec.presenter_image_url || ''));\nif (male && spec.voice_engine !== 'edge') throw new Error('BLOCKED_VOICE: male presenter cannot use Chatterbox');\nif (spec.voice_engine === 'chatterbox' && spec.voice_ref_url !== 'https://files.catbox.moe/b76w25.mp3') throw new Error('BLOCKED_VOICE: reviewed Luisa reference required');\nconst scenes = Array.isArray(spec.scenes) ? spec.scenes : [];\nif (scenes.length !== 5 || scenes[0]?.id !== 'hook' || scenes[4]?.id !== 'cta' || scenes[4]?.kind !== 'presenter') throw new Error('BLOCKED_SPEC: five scenes with presenter CTA required');\nif (scenes.some(s => s.audio_url || s.video_url)) throw new Error('BLOCKED_STALE_MEDIA: existing audio/video requires separate reviewed rerender path');\nconst imageKey = u => {\n  const m = String(u).match(/^https:\\/\\/[a-z0-9.-]+(?::443)?(\\/[^?#\\s]*)(?:\\?[^#\\s]*)?(?:#([^#\\s]*))?$/i);\n  if (!m) throw new Error('BLOCKED_IMAGES: valid reviewed HTTPS image URL required');\n  let crop = null, compose = '';\n  for (const part of String(m[2] || '').split('&')) {\n    if (!part) continue;\n    if (/^tts_crop=\\d+,\\d+,\\d+,\\d+$/.test(part)) crop = part.slice(9).split(',').map(Number);\n    else if (/^tts_compose=[a-z0-9_]+$/.test(part)) compose = part.slice(12);\n    else throw new Error('BLOCKED_IMAGES: unknown image fragment parameter');\n  }\n  if (crop && (crop.some(v => !Number.isSafeInteger(v) || v < 0 || v > 8192) || crop[2] < 128 || crop[3] < 128 || crop[0] + crop[2] > 8192 || crop[1] + crop[3] > 8192)) throw new Error('BLOCKED_IMAGES: invalid crop coordinates');\n  if (compose && compose !== 'blur916') throw new Error('BLOCKED_IMAGES: unknown compose mode');\n  if (compose && !crop) throw new Error('BLOCKED_IMAGES: compose requires a source crop');\n  return m[1].replace(/~.*$/, '') + (crop ? '#tts_crop=' + crop.join(',') : '') + (compose ? '&tts_compose=' + compose : '');\n};\nconst images = scenes.flatMap(s => s.kind === 'images' ? (s.images || []) : []);\nconst identities = new Set(images.map(imageKey));\nif (identities.size < 3 || identities.size > 5) throw new Error('BLOCKED_IMAGES: three to five distinct compatible motifs required');\nconst review = spec.product_images_review;\nif (review?.status !== 'accepted' || review.product_id !== spec.product_id || !review.reviewed_by || !review.reviewed_at || !Array.isArray(review.urls)) throw new Error('BLOCKED_ASSET_REVIEW: exact-listing product gallery needs human review');\nif (spec.gallery_policy !== 'production_3_to_5' || !['production_exact_de_listing', 'production_approved_source_crops'].includes(review.scope) || !/^\\d{10,}$/.test(String(spec.de_product_id || '')) || review.de_product_id !== spec.de_product_id || review.source_url !== 'https://shop.tiktok.com/de/pdp/' + spec.de_product_id) throw new Error('BLOCKED_ASSET_REVIEW: production review must bind exact German listing');\nconst reviewed = new Set(review.urls);\nif (reviewed.size !== review.urls.length || review.urls.length < 3 || review.urls.length > 20 || images.some(u => !reviewed.has(u))) throw new Error('BLOCKED_ASSET_REVIEW: scene motifs must come from the reviewed production gallery pool');\nfor (const url of review.urls.filter(u => String(u).includes('#tts_crop='))) {\n  const params = Object.fromEntries(String(url.split('#')[1] || '').split('&').filter(Boolean).map(part => part.split('=')));\n  const crop = (params.tts_crop || '').split(',').map(Number);\n  const asset = review.assets?.find(a => a.url === url);\n  if (!asset || asset.source_url !== url.split('#')[0] || JSON.stringify(asset.crop) !== JSON.stringify(crop) || !/^[a-f0-9]{64}$/.test(asset.source_sha256 || '') || !/^[a-f0-9]{64}$/.test(asset.pixel_sha256 || '')) throw new Error('BLOCKED_ASSET_REVIEW: crop provenance missing');\n  if ((asset.compose || '') !== (params.tts_compose || '')) throw new Error('BLOCKED_ASSET_REVIEW: compose provenance mismatch');\n}\nif (scenes[0].kind === 'presenter' && scenes[0].presenter_image_url === scenes[4].presenter_image_url) throw new Error('BLOCKED_POSE: hook and CTA must differ');\nspec.quota = QUOTA;\nspec.reel_id = 'presenter_reel_' + spec.product_id + '_' + $execution.id;\nspec.queue_reel_key = queueReelKey;\nreturn [{json: spec}];"
+        "jsCode": "// Queue-only mode: first row in tts05_presenter_queue with status='queued' wins.\n// No queue row -> return [] so scheduled runs idle instead of re-rendering a pilot spec.\nconst quotaRaw = $('Fetch ZeroGPU Quota').first().json || {};\nconst QUOTA = { base: Number(quotaRaw.base), current: Number(quotaRaw.current), overquotaUsed: Number(quotaRaw.overquotaUsed), resetsAt: quotaRaw.resetsAt || null, observed_at: new Date().toISOString() };\nconst rows = $('Load Queue Rows').all();\nlet spec = null;\nlet queueReelKey = '';\nfor (const it of rows) {\n  const r = it.json || {};\n  if (String(r.status || '').toLowerCase() === 'queued' && r.spec_json) {\n    try { spec = JSON.parse(String(r.spec_json)); queueReelKey = String(r.reel_key || ''); break; }\n    catch (e) { throw new Error('Queue row ' + (r.reel_key || '?') + ' has invalid spec_json: ' + e.message); }\n  }\n}\nif (!spec) return [];\nif (!['edge', 'chatterbox'].includes(spec.voice_engine)) throw new Error('BLOCKED_STALE_SPEC: explicit voice_engine required for ' + queueReelKey);\nif (spec.voice_engine === 'edge' && spec.edge_voice !== 'de-DE-FlorianMultilingualNeural') throw new Error('BLOCKED_VOICE: Florian Edge voice required');\nif (/0mi6t6/.test(String(spec.voice_ref_url || ''))) throw new Error('BLOCKED_VOICE: deprecated male clone reference');\nconst male = /selpz4|u15h88|sklwct|fc5919/.test(String(spec.presenter_image_url || ''));\nif (male && spec.voice_engine !== 'edge') throw new Error('BLOCKED_VOICE: male presenter cannot use Chatterbox');\nif (spec.voice_engine === 'chatterbox' && spec.voice_ref_url !== 'https://files.catbox.moe/b76w25.mp3') throw new Error('BLOCKED_VOICE: reviewed Luisa reference required');\nconst scenes = Array.isArray(spec.scenes) ? spec.scenes : [];\nif (scenes.length !== 5 || scenes[0]?.id !== 'hook' || scenes[4]?.id !== 'cta' || scenes[4]?.kind !== 'presenter') throw new Error('BLOCKED_SPEC: five scenes with presenter CTA required');\nif (scenes.some(s => s.audio_url || s.video_url)) throw new Error('BLOCKED_STALE_MEDIA: existing audio/video requires separate reviewed rerender path');\nconst imageKey = u => {\n  const m = String(u).match(/^https:\\/\\/[a-z0-9.-]+(?::443)?(\\/[^?#\\s]*)(?:\\?[^#\\s]*)?(?:#([^#\\s]*))?$/i);\n  if (!m) throw new Error('BLOCKED_IMAGES: valid reviewed HTTPS image URL required');\n  let crop = null, compose = '';\n  for (const part of String(m[2] || '').split('&')) {\n    if (!part) continue;\n    if (/^tts_crop=\\d+,\\d+,\\d+,\\d+$/.test(part)) crop = part.slice(9).split(',').map(Number);\n    else if (/^tts_compose=[a-z0-9_]+$/.test(part)) compose = part.slice(12);\n    else throw new Error('BLOCKED_IMAGES: unknown image fragment parameter');\n  }\n  if (crop && (crop.some(v => !Number.isSafeInteger(v) || v < 0 || v > 8192) || crop[2] < 128 || crop[3] < 128 || crop[0] + crop[2] > 8192 || crop[1] + crop[3] > 8192)) throw new Error('BLOCKED_IMAGES: invalid crop coordinates');\n  if (compose && compose !== 'blur916') throw new Error('BLOCKED_IMAGES: unknown compose mode');\n  if (compose && !crop) throw new Error('BLOCKED_IMAGES: compose requires a source crop');\n  return m[1].replace(/~.*$/, '') + (crop ? '#tts_crop=' + crop.join(',') : '') + (compose ? '&tts_compose=' + compose : '');\n};\nconst images = scenes.flatMap(s => s.kind === 'images' ? (s.images || []) : []);\nconst identities = new Set(images.map(imageKey));\nif (identities.size < 3 || identities.size > 5) throw new Error('BLOCKED_IMAGES: three to five distinct compatible motifs required');\nconst review = spec.product_images_review;\nif (review?.status !== 'accepted' || review.product_id !== spec.product_id || !review.reviewed_by || !review.reviewed_at || !Array.isArray(review.urls)) throw new Error('BLOCKED_ASSET_REVIEW: exact-listing product gallery needs human review');\nif (spec.gallery_policy !== 'production_3_to_5' || !['production_exact_de_listing', 'production_approved_source_crops'].includes(review.scope) || !/^\\d{10,}$/.test(String(spec.de_product_id || '')) || review.de_product_id !== spec.de_product_id || review.source_url !== 'https://shop.tiktok.com/de/pdp/' + spec.de_product_id) throw new Error('BLOCKED_ASSET_REVIEW: production review must bind exact German listing');\nconst reviewed = new Set(review.urls);\nif (reviewed.size !== review.urls.length || review.urls.length < 3 || review.urls.length > 20 || images.some(u => !reviewed.has(u))) throw new Error('BLOCKED_ASSET_REVIEW: scene motifs must come from the reviewed production gallery pool');\nfor (const url of review.urls.filter(u => String(u).includes('#tts_crop='))) {\n  const params = Object.fromEntries(String(url.split('#')[1] || '').split('&').filter(Boolean).map(part => part.split('=')));\n  const crop = (params.tts_crop || '').split(',').map(Number);\n  const asset = review.assets?.find(a => a.url === url);\n  if (!asset || asset.source_url !== url.split('#')[0] || JSON.stringify(asset.crop) !== JSON.stringify(crop) || !/^[a-f0-9]{64}$/.test(asset.source_sha256 || '') || !/^[a-f0-9]{64}$/.test(asset.pixel_sha256 || '')) throw new Error('BLOCKED_ASSET_REVIEW: crop provenance missing');\n  if ((asset.compose || '') !== (params.tts_compose || '')) throw new Error('BLOCKED_ASSET_REVIEW: compose provenance mismatch');\n}\nif (scenes[0].kind === 'presenter' && scenes[0].presenter_image_url === scenes[4].presenter_image_url) throw new Error('BLOCKED_POSE: hook and CTA must differ');\nspec.quota = QUOTA;\nspec.reel_id = 'presenter_reel_' + spec.product_id + '_' + $execution.id;\nspec.queue_reel_key = queueReelKey;\nreturn [{json: spec}];\n"
       }
     },
     {
@@ -858,7 +858,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "={{ ('Presenter-Reel Draft in der TikTok Creator Inbox\\nReel: ' + $('Validate Draft Receipt').first().json.queue_reel_key + '\\nProdukt: ' + $('Validate Draft Receipt').first().json.product_id + '\\nDE-Listing: ' + ($('Build Reel Spec').first().json.de_product_id || 'siehe freigegebenes Angebot') + '\\nVariante: ' + $('Validate Draft Receipt').first().json.pack_quantity + '\\nZernio-Post: ' + $('Validate Draft Receipt').first().json.zernio_post_id + '\\nVideo: ' + $('Validate Draft Receipt').first().json.final_video_url + '\\n\\nBitte Stimme, Bildwechsel, Presenter und Text prüfen. Passende Shop-Variante und Lieferumfang kontrollieren, Warenkorb manuell anhängen und erst nach eigener Freigabe veröffentlichen.').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
+        "text": "={{ ('Presenter-Reel Draft in der TikTok Creator Inbox\\nReel: ' + $('Validate Draft Receipt').first().json.queue_reel_key + '\\nProdukt: ' + $('Validate Draft Receipt').first().json.product_id + '\\nDE-Listing: ' + ($('Build Reel Spec').first().json.de_product_id || 'siehe freigegebenes Angebot') + '\\nVariante: ' + $('Validate Draft Receipt').first().json.pack_quantity + '\\nZernio-Post: ' + $('Validate Draft Receipt').first().json.zernio_post_id + '\\nVideo: ' + $('Validate Draft Receipt').first().json.final_video_url + '\\n\\nBitte Stimme, Bildwechsel, Presenter und Text prüfen. Passende Shop-Variante und Lieferumfang kontrollieren, Warenkorb manuell anhängen und erst nach eigener Freigabe veröffentlichen.\\n\\nFREIGABE ERFOLGT IN DER TIKTOK-APP (Creator Inbox > Entwürfe): Variante prüfen, Warenkorb anhängen, dann selbst posten. Hier gibt es bewusst keine Buttons.').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
         "additionalFields": {
           "appendAttribution": false,
           "parse_mode": "HTML"
@@ -1111,164 +1111,164 @@
       }
     },
     {
-      "parameters": {
-        "rules": {
-          "values": [
-            {
-              "outputKey": "compose",
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict"
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.compose }}",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "rightValue": "blur916"
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "outputKey": "plain",
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict"
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.compose }}",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "rightValue": ""
-                  }
-                ],
-                "combinator": "and"
-              }
-            }
-          ]
-        }
-      },
-      "id": "2998d660-d323-4e3f-a884-612c8bcc2b90",
+      "id": "e0339c8b-461b-4106-b4b1-4bf5a21ee63d",
       "name": "Route By Compose",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
         0,
         0
-      ]
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.compose }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "blur916"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "compose"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.compose }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "plain"
+            }
+          ]
+        }
+      }
     },
     {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "language": "javaScript",
-        "jsCode": "const item = $input.item;\nif (!item.binary || !item.binary.asset) throw new Error('asset binary missing');\nitem.binary.bg = item.binary.asset;\nreturn item;"
-      },
-      "id": "30d9d3d2-1552-475a-ad64-320675e7bf8b",
+      "id": "8f83417f-e456-4dff-90ed-63bb6b36eb52",
       "name": "Duplicate For Composite",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.item;\nif (!item.binary || !item.binary.asset) throw new Error('asset binary missing');\nitem.binary.bg = item.binary.asset;\nreturn item;",
+        "language": "javaScript",
+        "mode": "runOnceForEachItem"
+      }
     },
     {
-      "parameters": {
-        "operation": "multiStep",
-        "dataPropertyName": "bg",
-        "operations": {
-          "operations": [
-            {
-              "operation": "resize",
-              "resizeOption": "ignoreAspectRatio",
-              "width": 720,
-              "height": 1280
-            },
-            {
-              "operation": "blur",
-              "blurRadius": 45
-            },
-            {
-              "operation": "draw",
-              "primitive": "rectangle",
-              "color": "#00000026",
-              "startPositionX": 0,
-              "startPositionY": 0,
-              "endPositionX": 720,
-              "endPositionY": 1280
-            }
-          ]
-        },
-        "options": {
-          "destinationKey": "bg",
-          "format": "png",
-          "fileName": "bg.png"
-        }
-      },
-      "id": "de7d0b30-ea3e-4b6b-9bfd-c4d72c35daf6",
+      "id": "6cfa5480-7c3b-4874-b664-42a6afe650f4",
       "name": "Blurred Backdrop 916",
       "type": "n8n-nodes-base.editImage",
       "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "parameters": {
+        "dataPropertyName": "bg",
+        "operation": "multiStep",
+        "operations": {
+          "operations": [
+            {
+              "height": 1280,
+              "operation": "resize",
+              "resizeOption": "ignoreAspectRatio",
+              "width": 720
+            },
+            {
+              "blurRadius": 45,
+              "operation": "blur"
+            },
+            {
+              "color": "#00000026",
+              "endPositionX": 720,
+              "endPositionY": 1280,
+              "operation": "draw",
+              "primitive": "rectangle",
+              "startPositionX": 0,
+              "startPositionY": 0
+            }
+          ]
+        },
+        "options": {
+          "destinationKey": "bg",
+          "fileName": "bg.png",
+          "format": "png"
+        }
+      }
     },
     {
-      "parameters": {
-        "operation": "resize",
-        "dataPropertyName": "asset",
-        "resizeOption": "ignoreAspectRatio",
-        "width": "={{ $json.fit_w }}",
-        "height": "={{ $json.fit_h }}",
-        "options": {
-          "destinationKey": "asset",
-          "format": "png",
-          "fileName": "fg.png"
-        }
-      },
-      "id": "c55f7556-efba-49f7-a5ab-b1949e75bb38",
+      "id": "bca86c5d-567d-4032-82a5-753151e8a265",
       "name": "Fit Foreground 916",
       "type": "n8n-nodes-base.editImage",
       "typeVersion": 2,
       "position": [
         0,
         0
-      ]
-    },
-    {
+      ],
       "parameters": {
-        "operation": "composite",
-        "dataPropertyName": "bg",
-        "dataPropertyNameComposite": "asset",
-        "positionX": "={{ $json.pad_x }}",
-        "positionY": "={{ $json.pad_y }}",
-        "operator": "Over",
+        "dataPropertyName": "asset",
+        "height": "={{ $json.fit_h }}",
+        "operation": "resize",
+        "resizeOption": "ignoreAspectRatio",
+        "width": "={{ $json.fit_w }}",
         "options": {
           "destinationKey": "asset",
-          "format": "png",
-          "fileName": "motif916.png"
+          "fileName": "fg.png",
+          "format": "png"
         }
-      },
-      "id": "1acb1776-bcb3-456d-99ec-1c46f66eb670",
+      }
+    },
+    {
+      "id": "8212b896-f109-488c-994e-48523b1fef7d",
       "name": "Composite 9:16",
       "type": "n8n-nodes-base.editImage",
       "typeVersion": 2,
       "position": [
         0,
         0
-      ]
+      ],
+      "parameters": {
+        "dataPropertyName": "bg",
+        "dataPropertyNameComposite": "asset",
+        "operation": "composite",
+        "operator": "Over",
+        "positionX": "={{ $json.pad_x }}",
+        "positionY": "={{ $json.pad_y }}",
+        "options": {
+          "destinationKey": "asset",
+          "fileName": "motif916.png",
+          "format": "png"
+        }
+      }
     }
   ],
   "connections": {
@@ -1730,17 +1730,6 @@
         ]
       ]
     },
-    "3x Daily Presenter Reels (08:30/14:00/20:00)": {
-      "main": [
-        [
-          {
-            "node": "Load Queue Rows",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Fetch Asset Binary": {
       "main": [
         [
@@ -1824,6 +1813,17 @@
           }
         ]
       ]
+    },
+    "Daily Presenter Reel 08:30": {
+      "main": [
+        [
+          {
+            "node": "Load Queue Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1833,22 +1833,6 @@
   },
   "tags": [],
   "nodeGroups": [
-    {
-      "id": "39b27029-6f50-49ae-bce9-8a5771319b83",
-      "name": "Freigaben und Produktmotive",
-      "nodeNames": [
-        "Load Queue Rows",
-        "Fetch ZeroGPU Quota",
-        "Build Reel Spec",
-        "Quota Guard",
-        "Collect Image Assets",
-        "Fetch Asset Binary",
-        "Crop Reviewed Shop Motif",
-        "Store Asset",
-        "Attach Asset Key"
-      ],
-      "description": "Prüft Queue, Stimme, Bildfreigabe und GPU-Budget; lädt exakte Originale und stellt freigegebene Motive frisch bereit."
-    },
     {
       "id": "9bb64c3e-8d2c-45b5-8ba5-5312229e31c4",
       "name": "Stimme und Presenter",

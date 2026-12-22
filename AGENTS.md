@@ -451,6 +451,10 @@ Apify free budget reset 15.12 (new cycle $5 cap). devcake `country=DE` broke: ru
 - **Approval replayed:** the user's `tts_gwinner|92|16232-296915` click was re-submitted through the new sub-workflow path (TMP replay exec 16369 -> TTS_01 sub-exec 16370): row 92 = `status: winner`, gallery review `accepted` (`reviewed_by telegram:376793850`), card message 1864 edited `ENTSCHEIDUNG: WINNER`, keyboard removed. Commerce niche now has a fresh eligible product for SF_10.
 - TMP workflows archived: `TMP Apify KV Keys` (repurposed as `TMP Replay TTS Approval`, 7XEMGgyyu5MAPUFa) and `TMP Apify DE Price Calib` (ZRDsnmJ2jmDjkH6M).
 
+## TTS_05 notice wording (2026-12-22, published `e11cde0b`)
+
+User asked why the Presenter-Reel Telegram notice has no approval buttons. By design: TTS_05 only delivers an AI-disclosed TikTok Creator Inbox draft; Shop cart + public posting happen manually in the TikTok app. Decision (option C): no buttons; `Send Telegram Notice` now states explicitly "FREIGABE ERFOLGT IN DER TIKTOK-APP (Creator Inbox > Entwuerfe) ... Hier gibt es bewusst keine Buttons". First DE-chain product reel: `pre_prod_zmgh_carplay_classic_2027_wireless_ada_v1` (Zernio post 6b2a28196ed839ec5ef5a426, 22.12 08:34).
+
 ## Funnel Loosening (2026-12-21, published `dd46633a`)
 
 User asked for a wider funnel after the 20.12 run produced only 1 candidate:
