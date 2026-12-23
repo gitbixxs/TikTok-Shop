@@ -1,10 +1,10 @@
 {
   "id": "U4KJpBjh3UUKyRHc",
-  "name": "TTS_05_Presenter_Reel_Factory",
-  "description": "Quota-guarded presenter Reels at 08:30/14:00/20:00 Europe/Berlin. Reviewed exact-DE motifs, Florian Edge or Luisa. AI-disclosed Creator Inbox drafts only; native Shop cart and public publication remain manual.",
+  "name": "Updated workflow",
+  "description": "Updated workflow",
   "active": true,
-  "versionId": "e11cde0b-0fe4-41e2-84bc-c76a26bfe4db",
-  "activeVersionId": "e11cde0b-0fe4-41e2-84bc-c76a26bfe4db",
+  "versionId": "0b830a0b-7d19-4d81-b320-e83fdef06fe4",
+  "activeVersionId": "0b830a0b-7d19-4d81-b320-e83fdef06fe4",
   "nodes": [
     {
       "id": "8736c9f7-3d98-4b51-9f4c-be58358d378f",
@@ -662,35 +662,6 @@
       }
     },
     {
-      "id": "7ddad6fb-3323-4b5b-8100-2663846cea57",
-      "name": "Render Presenter Reel",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        5376,
-        96
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/presenter-reel",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({scenes: $json.scenes}) }}",
-        "options": {
-          "timeout": 280000
-        }
-      }
-    },
-    {
       "id": "ceb450da-c144-4820-9ce3-7e495b47037c",
       "name": "Fetch Rendered Reel",
       "type": "n8n-nodes-base.httpRequest",
@@ -1269,6 +1240,152 @@
           "format": "png"
         }
       }
+    },
+    {
+      "id": "741a22a1-4f2a-47fc-a4ea-d4010aa75d53",
+      "name": "Submit Reel Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5376,
+        96
+      ],
+      "parameters": {
+        "jsonBody": "={{ JSON.stringify({ scenes: $json.scenes, job_key: $json.queue_reel_key || $json.reel_id }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://ffmpeg.mafrapi.eu/api/ffmpeg/presenter-reel-async"
+      }
+    },
+    {
+      "id": "e1e67d44-1562-4578-8542-c95f050045d8",
+      "name": "Poll Reel Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        5376,
+        224
+      ],
+      "parameters": {
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        },
+        "url": "={{ $('Submit Reel Job').first().json.status_url }}"
+      }
+    },
+    {
+      "id": "b2455a54-7bff-4bea-b71e-2024a9b57f12",
+      "name": "Reel Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5600,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c-done-1",
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "name": "filter.operator.string.equals",
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "done"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c6605531-a7d9-4979-a90a-307c4efe0440",
+      "name": "Reel Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5824,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "c-fail-1",
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "name": "filter.operator.string.equals",
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "error"
+            },
+            {
+              "id": "c-fail-2",
+              "leftValue": "={{ $now.toMillis() - Date.parse($('Submit Reel Job').first().json.submitted_at) }}",
+              "operator": {
+                "name": "filter.operator.number.gt",
+                "operation": "gt",
+                "type": "number"
+              },
+              "rightValue": 900000
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6790b28-97b3-47a0-87e8-6dbd8cd66457",
+      "name": "Wait Reel",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        320
+      ],
+      "parameters": {
+        "amount": 45,
+        "unit": "seconds"
+      },
+      "webhookId": "d3f8f936-e9f2-4b9a-a254-397b5c0073c8"
+    },
+    {
+      "id": "254cc69b-1559-4a6c-94fc-61550fadc63f",
+      "name": "Fail Reel Job",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6048,
+        208
+      ],
+      "parameters": {
+        "errorMessage": "=TTS_05 render job failed or lost: status={{ $json.status }} error={{ $json.error }} - reel_key {{ $('Assemble Render Spec').first().json.queue_reel_key }}"
+      }
     }
   ],
   "connections": {
@@ -1510,17 +1627,6 @@
         ]
       ]
     },
-    "Assemble Render Spec": {
-      "main": [
-        [
-          {
-            "node": "Render Presenter Reel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Store Scene WAV": {
       "main": [
         [
@@ -1539,17 +1645,6 @@
             "node": "Merge Scene Branches",
             "type": "main",
             "index": 1
-          }
-        ]
-      ]
-    },
-    "Render Presenter Reel": {
-      "main": [
-        [
-          {
-            "node": "Fetch Rendered Reel",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
@@ -1824,6 +1919,86 @@
           }
         ]
       ]
+    },
+    "Assemble Render Spec": {
+      "main": [
+        [
+          {
+            "node": "Submit Reel Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Reel Job": {
+      "main": [
+        [
+          {
+            "node": "Poll Reel Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Reel Job": {
+      "main": [
+        [
+          {
+            "node": "Reel Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reel Done?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Rendered Reel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reel Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reel Failed?": {
+      "main": [
+        [
+          {
+            "node": "Fail Reel Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Reel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Reel": {
+      "main": [
+        [
+          {
+            "node": "Poll Reel Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1861,14 +2036,19 @@
         "Attach Audio URL",
         "Merge Scene Branches"
       ],
-      "description": "Erzeugt fünf Sprachsegmente und die zufällig gewählten Presenter-Szenen; führt beide Medienzweige zusammen."
+      "description": "Erzeugt fuenf Sprachsegmente und die zufaellig gewaehlten Presenter-Szenen; fuehrt beide Medienzweige zusammen."
     },
     {
       "id": "8dfe3aa6-75a5-4a5d-ba56-2733d570bc4b",
       "name": "Render, Inbox und Meldung",
       "nodeNames": [
         "Assemble Render Spec",
-        "Render Presenter Reel",
+        "Submit Reel Job",
+        "Poll Reel Job",
+        "Reel Done?",
+        "Reel Failed?",
+        "Wait Reel",
+        "Fail Reel Job",
         "Fetch Rendered Reel",
         "Zernio Presign Video",
         "Combine Video Binary & Presign URL",
@@ -1879,7 +2059,7 @@
         "Mark Queue Row Rendered",
         "Send Telegram Notice"
       ],
-      "description": "Rendert und lädt das Reel hoch, prüft den AI-gekennzeichneten Inbox-Beleg und sendet die korrekte Telegram-Meldung."
+      "description": "Rendert und laedt das Reel hoch, prueft den AI-gekennzeichneten Inbox-Beleg und sendet die korrekte Telegram-Meldung."
     }
   ]
 }

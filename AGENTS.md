@@ -464,3 +464,8 @@ User asked for a wider funnel after the 20.12 run produced only 1 candidate:
 - Cost impact: ~+50% Apify queries on outlier-video + DE-match stages (est. ~$1.3-1.6 per Sunday run vs ~$0.9). Local export synced; `test_radar_guards.cjs` PASS (cap assertions updated to the new limits).
 
 
+## TTS_05 async presenter-reel migration (2026-12-23, published `0b830a0b`)
+
+- Same fix as SF_11 (see SignalForge AGENTS.md, same-day entry): `Render Presenter Reel` (sync POST `/api/ffmpeg/presenter-reel`, timeout 280s, no retries) replaced by the async job chain against `/api/ffmpeg/presenter-reel-async` — `Submit Reel Job` (job_key = `queue_reel_key || reel_id`) -> `Poll Reel Job` (GET status_url, neverError) -> `Reel Done?` (status==done -> `Fetch Rendered Reel` unchanged) -> `Reel Failed?` (status==error OR >900s since `submitted_at` -> `Fail Reel Job` stopAndError; else `Wait Reel` 45s -> loop). Downstream spec fields are re-read via `$('Assemble Render Spec')` — no includeInputData needed on the poll node, so each poll response stays fresh. Group "Render, Inbox und Meldung" updated accordingly.
+- Motivation: SF_11 exec 16660 showed sync renders >120s die as Cloudflare 524 and retries spawn overlapping renders server-side. TTS_05 had the same exposure on its 5-scene presenter reels (today's 08:30 run still succeeded at ~5min total).
+- Verification: async endpoint proven in production by SF_11 exec 16708 (154s render -> done -> mixed -> rendered). Manual TTS_05 run 16713 exited idle in 1.4s (empty `tts05_presenter_queue` — no queued row to render; first real async TTS_05 render still unproven but the node pattern is identical).
